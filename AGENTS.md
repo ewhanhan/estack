@@ -1,0 +1,59 @@
+<!--VITE PLUS START-->
+
+# Using Vite+, the Unified Toolchain for the Web
+
+This project is using Vite+, a unified toolchain built on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt, and Vite Task. Vite+ wraps runtime management, package management, and frontend tooling in a single global CLI called `vp`. Vite+ is distinct from Vite, and it invokes Vite through `vp dev` and `vp build`. Run `vp help` to print a list of commands and `vp <command> --help` for information about a specific command.
+
+Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.dev/guide/.
+
+## Built-in Commands vs Scripts
+
+`vp <name>` runs a built-in command. `vp run <name>` runs a `package.json` script or a `vite.config.ts` task. Scripts cannot overwrite built-ins, so `vp dev` and `vp run dev` may do different things. Check `package.json` and `vite.config.ts` first, and run `vp run <name>` when the project defines a script or task with that name.
+
+## Running Scripts
+
+Run TypeScript and JavaScript files with `vpx <file>`, for example `vpx ./scripts/seed.ts --dry-run`. It handles enums, decorators, JSX, and tsconfig `paths`, so do not add `tsx` or `ts-node` to run scripts. `vpx --watch <file>` reruns the file when a file it uses changes, in place of `tsx watch`. `vp node <file>` runs plain Node.js.
+
+## Tool Versions
+
+Run `vp toolchain` to show versions and relationships in the active Vite+
+release. Add a tool name to select part of the graph. For example, run
+`vp toolchain vite`. Use `--global` to ignore the local `vite-plus` package. Use
+`vp why <package>` to show the package-manager dependency graph.
+
+## Review Checklist
+
+- [ ] Run `vp install` after pulling remote changes and before getting started.
+- [ ] Run `vp check` and `vp test` to format, lint, type check and test changes.
+- [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
+- [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
+
+<!--VITE PLUS END-->
+
+# Maintaining estack
+
+estack ships the skills in `skills/` and points at curated third-party skills without copying them. `upstream/` tracks the third-party skills as a skills CLI project: `skills-lock.json` pins each one to a commit, and the gitignored `.agents/skills/` holds the pristine copies that `vp run gen` reads descriptions from. Never copy a third-party skill into `skills/`.
+
+After you clone, run `vp install`, then `vp config` once to install the git hooks. package.json has no `prepare` script on purpose: pnpm refuses to install a git-hosted dependency that has one, and people install estack from git.
+
+Run `skills` commands in `upstream/` as `vp exec skills`. This uses the CLI version that `package.json` pins and treats `upstream/` as the project.
+
+| To                                          | Run                                                                                          |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Restore the upstream copies after a clone   | `vp exec skills install` in `upstream/`                                                      |
+| Add a third-party skill                     | `vp exec skills add <owner/repo> -s <skill> -a universal -y` in `upstream/`, then `vp run gen` |
+| Remove a third-party skill                  | `vp exec skills remove <skill> -y` in `upstream/`, then `vp run gen`                         |
+| Move third-party skills to their latest commit | `vp run update-upstream`; add skill names or `--source <owner/repo>` to update fewer  |
+| Add or change an own skill                  | Edit `skills/<name>/SKILL.md`, then `vp run check-skills` and `vp run gen`    |
+
+`vp run gen` owns `.claude-plugin/marketplace.json`, `plugins/estack-pack/.claude-plugin/plugin.json`, the `skills` field in `package.json`, and the skill table between the README markers. Do not edit them by hand.
+
+Every own skill's frontmatter needs `metadata.author`. A skill that adapts someone else's text also needs three things. `metadata.source` names the source as `Adapted from <url>`. `license` gives the source's SPDX license id. A `NOTICE.md` in the skill's folder gives the source, the creator or copyright line, the license with a link, and what changed; for an MIT source it also holds the full MIT notice. The notice lives in the skill's folder because `skills add` and `skills sync` copy only that folder. Check the source's license before you adapt it, and leave out text that has none.
+
+Each third-party skill becomes its own plugin, named after the skill, that checks out only the skill's folder at the locked commit. A plugin for the whole source repo would also load the repo's other skills, and fails to load when the repo ships its own plugin manifest. A skill whose `SKILL.md` sits at its repo root is the exception: its plugin fetches the whole repo with a `url` source, because `git-subdir` with path `.` drops the skill's subfolders. Because plugins take skill names, gen refuses an own skill or a plugin name that matches a third-party skill. `skills sync` also installs neither of two skills with one name.
+
+`vp check` skips `upstream/` and `skills/` on purpose. Formatting them rewrites shipped content and breaks the upstream lock hashes. `vp test` skips them too, because skill folders can ship test files that belong to other projects. The formatter also skips `.claude-plugin/*.json`, because gen writes those manifests in `JSON.stringify` layout and `vp run gen --check` compares bytes.
+
+Before you commit, run `vp check`, `vp test`, `vp run check-skills`, and `vp run gen --check`.
+
+After you change the layout, package.json, or what gen writes, also run `vp run test:install`. It installs a snapshot of the working tree through all three install routes and takes a few minutes.

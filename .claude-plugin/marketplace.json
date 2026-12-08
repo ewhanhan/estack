@@ -1,0 +1,605 @@
+{
+  "name": "estack",
+  "owner": {
+    "name": "ewhanhan"
+  },
+  "plugins": [
+    {
+      "name": "estack",
+      "description": "Skills authored in ewhanhan/estack",
+      "source": "./"
+    },
+    {
+      "name": "estack-pack",
+      "description": "estack plus every curated third-party skill",
+      "source": "./plugins/estack-pack"
+    },
+    {
+      "name": "antfu-create-pr",
+      "description": "Create a reviewable GitHub pull request from the current branch with a Conventional Commits title, a concise evidence-based body, and before/after screenshots for UI changes. From antfu/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/antfu/skills.git",
+        "path": "skills/antfu-create-pr",
+        "sha": "4d26183aa3b91563455ad335ddaecd110711b59c"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "antfu-simplify",
+      "description": "Simplify the changes of the current PR or working tree with an ablation study - remove each piece of the diff and keep only what is proven needed - so the result has just-right abstraction, minimal clean code, and stays robust and universal. From antfu/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/antfu/skills.git",
+        "path": "skills/antfu-simplify",
+        "sha": "891e3274dce6202665d6ad8bf5c5e629c102f31f"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "api-and-interface-design",
+      "description": "Guides stable API and interface design. From addyosmani/agent-skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/addyosmani/agent-skills.git",
+        "path": "skills/api-and-interface-design",
+        "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "assertion-quality",
+      "description": "Analyze weak, shallow, trivial, self-referential, assertion-free, or presence-only assertions; Contains fragments or totals replacing predictable generated code, JSON, CLI, report, or protocol output. From dotnet/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dotnet/skills.git",
+        "path": "plugins/dotnet-test/skills/assertion-quality",
+        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "ast-grep",
+      "description": "Guide for writing ast-grep rules to perform structural code search and analysis. From ast-grep/agent-skill.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ast-grep/agent-skill.git",
+        "path": "ast-grep/skills/ast-grep",
+        "sha": "0613dc7f82bbfb3b557380b54726b92f73358460"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "bash-defensive-patterns",
+      "description": "Master defensive Bash programming techniques for production-grade scripts. From wshobson/agents.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wshobson/agents.git",
+        "path": "plugins/shell-scripting/skills/bash-defensive-patterns",
+        "sha": "31c8c6b062bfdd68486c5af0792d050ea0157213"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "break-ui",
+      "description": "Try to break a piece of UI by feeding it worst-case data — long names, unbreakable emails, one-letter names, missing fields, huge counts, zero items, long labels, non-Latin text, emoji, extreme numbers — then render it behind a \"Demo data / Worst case\" toggle and report everything that broke, with the fix for each. From emilkowalski/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/emilkowalski/skills.git",
+        "path": "skills/break-ui",
+        "sha": "fba220cc17cf5699e925e6b7eac006c36eed0d00"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "building-components",
+      "description": "Guide for building modern, accessible, and composable UI components. From vercel/components.build.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/vercel/components.build.git",
+        "path": "skills/building-components",
+        "sha": "0861fbcfe4f78c50eaafc202f5fb7661d641ddff"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "chrome-devtools-cli",
+      "description": "Use this skill to write shell scripts or run shell commands to automate tasks in the browser or otherwise use Chrome DevTools via CLI. From ChromeDevTools/chrome-devtools-mcp.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp.git",
+        "path": "skills/chrome-devtools-cli",
+        "sha": "df9c2410fd016eb67514afb07f5b2d8c548b6cc7"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "docker-build-strategies",
+      "description": "Use this skill when writing, reviewing, or optimizing Dockerfiles, even if the user just says their image is too large, their build is slow, or they need to harden a container for production. From docker/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills.git",
+        "path": "skills/docker-build-strategies",
+        "sha": "826ccc6fa8173a008868947737bff75a1adf9ba3"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "docker-compose-patterns",
+      "description": "Use this skill when creating, modifying, or debugging Docker Compose configurations, even if the user just says they need to wire services together, add a database to their stack, or set up a local development environment with multiple containers. From docker/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills.git",
+        "path": "skills/docker-compose-patterns",
+        "sha": "826ccc6fa8173a008868947737bff75a1adf9ba3"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "docker-docs",
+      "description": "Use this skill to answer questions about any Docker product from current official Docker documentation instead of memory, even if the user just asks \"how do I…\", \"does Docker support…\", \"what's the flag for…\", or \"is this still the right way\" about Docker. From docker/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills.git",
+        "path": "skills/docker-docs",
+        "sha": "826ccc6fa8173a008868947737bff75a1adf9ba3"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "docker-project-foundations",
+      "description": "Use this skill when setting up, initializing, or Dockerizing a project, even if the user doesn't explicitly mention Docker but describes a need for containerized local development, adding a database or cache dependency, or running services without host-level installs. From docker/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/docker/skills.git",
+        "path": "skills/docker-project-foundations",
+        "sha": "826ccc6fa8173a008868947737bff75a1adf9ba3"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "dry-refactoring",
+      "description": "Guided workflow to eliminate copy-paste duplication detected by jscpd. From kucherenko/jscpd.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/kucherenko/jscpd.git",
+        "path": "skills/dry-refactoring",
+        "sha": "876b9c081782f1b4bff7d765da979afc5a4ed02f"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "error-handling-patterns",
+      "description": "Master error handling patterns across languages including exceptions, Result types, error propagation, and graceful degradation to build resilient applications. From wshobson/agents.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wshobson/agents.git",
+        "path": "plugins/developer-essentials/skills/error-handling-patterns",
+        "sha": "31c8c6b062bfdd68486c5af0792d050ea0157213"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "find-skills",
+      "description": "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. From vercel-labs/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/vercel-labs/skills.git",
+        "path": "skills/find-skills",
+        "sha": "1c51a11654c2a8eded1b2ab21f48c76d18795ab2"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "gh",
+      "description": "Use for any GitHub task with `gh`, including issues, PRs, JSON output, pagination, search, `gh api`, attaching images or videos (`--attach`), discussions (`gh discussion`), issue artifacts (`gh issue artifact`), reading remote repo files (`gh repo read-file`/`read-dir`), issue types, sub-issues and blocked-by links, PR event streaming (`gh event`), auth status, and git worktrees. From cli/cli.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cli/cli.git",
+        "path": "skills/gh",
+        "sha": "2006248664a76fafebb5a2914f81fcd4013b0200"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "gof-patterns",
+      "description": "Gang of Four design patterns reference. From grndlvl/software-patterns.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/grndlvl/software-patterns.git",
+        "path": ".claude/skills/gof-patterns",
+        "sha": "85e94a3bc19e9063a51b12289bb027a8bfbb13e8"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "google-developer-docs-style",
+      "description": "Write, edit, review, and rewrite developer and technical documentation according to the Google Developer Documentation Style Guide. From Sekyls/google-developer-docs-style.",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Sekyls/google-developer-docs-style.git",
+        "sha": "7ac059a4b68d9790a0b188229c48816093ad2cbf"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "grade-tests",
+      "description": "Grade curated individual tests for readiness, A-F quality and improvements. From dotnet/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dotnet/skills.git",
+        "path": "plugins/dotnet-test/skills/grade-tests",
+        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "mermaid",
+      "description": "Generate Mermaid diagrams from user requirements. From WH-2099/mermaid-skill.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/WH-2099/mermaid-skill.git",
+        "path": ".claude/skills/mermaid",
+        "sha": "982d9035231312c527197501a882cf6c8f4394cc"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "modern-web-guidance",
+      "description": "Search tool for modern web development best practices. From GoogleChrome/modern-web-guidance.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/GoogleChrome/modern-web-guidance.git",
+        "path": "skills/modern-web-guidance",
+        "sha": "583b65a74d801452949eee62242c1e432b804b1e"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "node",
+      "description": "Provides domain-specific best practices for Node.js development with TypeScript, covering type stripping, async patterns, error handling, streams, modules, testing, performance, caching, logging, and more. From mcollina/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/mcollina/skills.git",
+        "path": "skills/node",
+        "sha": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "playwright-best-practices",
+      "description": "Use when writing Playwright tests, fixing flaky tests, debugging failures, implementing Page Object Model, configuring CI/CD, optimizing performance, mocking APIs, handling authentication or OAuth, testing accessibility (axe-core), file uploads/downloads, date/time mocking, WebSockets, geolocation, permissions, multi-tab/popup flows, mobile/responsive layouts, touch gestures, GraphQL, error handling, offline mode, multi-user collaboration, third-party services (payments, email verification), console error monitoring, global setup/teardown, test annotations (skip, fixme, slow), test tags (@smoke, @fast, @critical, filtering with --grep), project dependencies, security testing (XSS, CSRF, auth), performance budgets (Web Vitals, Lighthouse), iframes, component testing, canvas/WebGL, service workers/PWA, test coverage, i18n/localization, Electron apps, or browser extension testing. From currents-dev/playwright-best-practices-skill.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/currents-dev/playwright-best-practices-skill.git",
+        "path": "playwright-best-practices",
+        "sha": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "pnpm",
+      "description": "Node.js package manager with strict dependency resolution. From antfu/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/antfu/skills.git",
+        "path": "skills/pnpm",
+        "sha": "891e3274dce6202665d6ad8bf5c5e629c102f31f"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "pydantic",
+      "description": "Pydantic is a Python data validation and serialization library, based on type hints. From pydantic/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/pydantic/skills.git",
+        "path": "skills/pydantic",
+        "sha": "06d0f39341721a983bd6ac931e3629d2006ed70d"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "react-refactor",
+      "description": "Architectural refactoring guide for React applications covering component architecture, state architecture, hook patterns, component decomposition, coupling and cohesion, data flow, and refactoring safety. From pproenca/dot-skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/pproenca/dot-skills.git",
+        "path": "skills/.experimental/react-refactor",
+        "sha": "cf93c57cac89d6fc3e4194686000411567f5caf3"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "source-driven-development",
+      "description": "Grounds every implementation decision in official documentation. From addyosmani/agent-skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/addyosmani/agent-skills.git",
+        "path": "skills/source-driven-development",
+        "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "tanstack-query-best-practices",
+      "description": "TanStack Query (React Query) best practices for data fetching, caching, mutations, and server state management. From DeckardGer/tanstack-agent-skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/DeckardGer/tanstack-agent-skills.git",
+        "path": "skills/tanstack-query",
+        "sha": "b2fc14c974b2ca09b38de09c28237f240175205b"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "test-anti-patterns",
+      "description": "Audit a test file or suite; produce a severity-ranked diagnostic report. From dotnet/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dotnet/skills.git",
+        "path": "plugins/dotnet-test/skills/test-anti-patterns",
+        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "test-gap-analysis",
+      "description": "Find caller-visible production changes existing tests would miss through pseudo-mutation analysis; verify candidates or close gaps only when requested. From dotnet/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dotnet/skills.git",
+        "path": "plugins/dotnet-test/skills/test-gap-analysis",
+        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "test-smell-detection",
+      "description": "Audits existing tests in any language using formal, research-backed test smell names and the testsmells.org 19-smell academic taxonomy. From dotnet/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dotnet/skills.git",
+        "path": "plugins/dotnet-test/skills/test-smell-detection",
+        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "test-tagging",
+      "description": "Classifies existing tests by standard traits and reports their distribution. From dotnet/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dotnet/skills.git",
+        "path": "plugins/dotnet-test/skills/test-tagging",
+        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "test-value-evidence",
+      "description": "Assess tests for an identified code or test change, feature, PR or commit. From dotnet/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dotnet/skills.git",
+        "path": "plugins/dotnet-test/skills/test-value-evidence",
+        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "tsdown",
+      "description": "Bundle TypeScript and JavaScript libraries with blazing-fast speed powered by Rolldown. From rolldown/tsdown.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/rolldown/tsdown.git",
+        "path": "skills/tsdown",
+        "sha": "94569ba088826ec57b8cb5adc30446fd9d1e3306"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "turborepo",
+      "description": "Configure and troubleshoot Turborepo repositories. From vercel/turborepo.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/vercel/turborepo.git",
+        "path": "skills/turborepo",
+        "sha": "cd28c2cb81ace6219c6039433371413bcca9df07"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "ty",
+      "description": "Guide for using ty, the extremely fast Python type checker and language server. From astral-sh/agent-plugins.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins.git",
+        "path": "plugins/astral/skills/ty",
+        "sha": "5909ea5a409ca1c5cd089c5129fcd0c3467cf67f"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "typescript-pro",
+      "description": "Implements advanced TypeScript type systems, creates custom type guards, utility types, and branded types, and configures tRPC for end-to-end type safety. From Jeffallan/claude-skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Jeffallan/claude-skills.git",
+        "path": "plugin/skills/typescript-pro",
+        "sha": "a9c76ea7dd65cf16ab1f035273a96baecd784a32"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "uv",
+      "description": "Guide for using uv, the Python package and project manager. From astral-sh/agent-plugins.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/astral-sh/agent-plugins.git",
+        "path": "plugins/astral/skills/uv",
+        "sha": "5909ea5a409ca1c5cd089c5129fcd0c3467cf67f"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "vite",
+      "description": "Vite build tool configuration, plugin API, SSR, and Vite 8 Rolldown migration. From antfu/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/antfu/skills.git",
+        "path": "skills/vite",
+        "sha": "891e3274dce6202665d6ad8bf5c5e629c102f31f"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "vitest",
+      "description": "Vitest fast unit testing framework powered by Vite with Jest-compatible API. From antfu/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/antfu/skills.git",
+        "path": "skills/vitest",
+        "sha": "891e3274dce6202665d6ad8bf5c5e629c102f31f"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "zod",
+      "description": "Zod schema validation best practices for type safety, parsing, and error handling. From pproenca/dot-skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/pproenca/dot-skills.git",
+        "path": "skills/.curated/zod",
+        "sha": "cf93c57cac89d6fc3e4194686000411567f5caf3"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    }
+  ]
+}

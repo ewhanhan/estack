@@ -1,0 +1,224 @@
+import { describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
+import type { Catalog, GeneratedFile, Json, UpstreamSkill } from "./catalog.ts";
+import { render } from "./catalog.ts";
+
+const Marketplace = z.object({ plugins: z.array(z.json()) });
+
+const SHA_A = "a".repeat(40);
+const SHA_B = "b".repeat(40);
+const README = "# estack\n\n<!-- skills:start -->\nold\n<!-- skills:end -->\n\nafter\n";
+
+const upstream = (name: string, source: string, commit = SHA_A) =>
+  ({
+    name,
+    source,
+    commit,
+    dir: `skills/${name}`,
+    description: `${name} upstream.`,
+  }) satisfies UpstreamSkill;
+
+const catalog = (overrides: Partial<Catalog> = {}) =>
+  ({
+    name: "estack",
+    repo: { owner: "me", repo: "estack" },
+    own: [{ name: "vet", description: "Audit a plan | a claim.\nMore detail." }],
+    upstream: [
+      upstream("b-skill", "acme/tools", SHA_B),
+      upstream("a-skill", "acme/tools"),
+      upstream("solo", "Org/Repo.js", SHA_B),
+    ],
+    ...overrides,
+  }) satisfies Catalog;
+
+const current = {
+  packageJson: { name: "estack", version: "1.0.0", skills: ["stale"] },
+  readme: README,
+};
+
+const fileAt = (files: GeneratedFile[], path: string) => {
+  const file = files.find((f) => f.path === path);
+
+  if (file === undefined) {
+    throw new Error(`render produced no ${path}`);
+  }
+
+  return file.content;
+};
+
+const jsonFile = (value: Json) => `${JSON.stringify(value, null, 2)}\n`;
+
+describe(render, () => {
+  it("lists the content and pack plugins, then one wrapper per upstream skill pinned to its locked commit", () => {
+    expect(fileAt(render(catalog(), current), ".claude-plugin/marketplace.json")).toBe(
+      jsonFile({
+        name: "estack",
+        owner: { name: "me" },
+        plugins: [
+          {
+            name: "estack",
+            description: "Skills authored in me/estack",
+            source: "./",
+          },
+          {
+            name: "estack-pack",
+            description: "estack plus every curated third-party skill",
+            source: "./plugins/estack-pack",
+          },
+          {
+            name: "a-skill",
+            description: "a-skill upstream. From acme/tools.",
+            source: {
+              source: "git-subdir",
+              url: "https://github.com/acme/tools.git",
+              path: "skills/a-skill",
+              sha: SHA_A,
+            },
+            strict: false,
+            skills: ["./"],
+          },
+          {
+            name: "b-skill",
+            description: "b-skill upstream. From acme/tools.",
+            source: {
+              source: "git-subdir",
+              url: "https://github.com/acme/tools.git",
+              path: "skills/b-skill",
+              sha: SHA_B,
+            },
+            strict: false,
+            skills: ["./"],
+          },
+          {
+            name: "solo",
+            description: "solo upstream. From Org/Repo.js.",
+            source: {
+              source: "git-subdir",
+              url: "https://github.com/Org/Repo.js.git",
+              path: "skills/solo",
+              sha: SHA_B,
+            },
+            strict: false,
+            skills: ["./"],
+          },
+        ],
+      }),
+    );
+  });
+
+  it("makes the pack plugin depend on the content plugin and every wrapper", () => {
+    expect(
+      fileAt(render(catalog(), current), "plugins/estack-pack/.claude-plugin/plugin.json"),
+    ).toBe(
+      jsonFile({
+        name: "estack-pack",
+        description: "estack plus every curated third-party skill",
+        dependencies: ["estack", "a-skill", "b-skill", "solo"],
+      }),
+    );
+  });
+
+  it("pins each upstream skill in the package.json skills field and keeps every other field", () => {
+    expect(fileAt(render(catalog(), current), "package.json")).toBe(
+      jsonFile({
+        name: "estack",
+        version: "1.0.0",
+        skills: [
+          { source: `acme/tools#${SHA_A}`, skills: ["a-skill"] },
+          { source: `acme/tools#${SHA_B}`, skills: ["b-skill"] },
+          { source: `Org/Repo.js#${SHA_B}`, skills: ["solo"] },
+        ],
+      }),
+    );
+  });
+
+  it("wraps a skill at its repo root with a url source, because git-subdir cannot check out the root", () => {
+    const rooted = catalog({
+      upstream: [{ ...upstream("rooted", "acme/rooted"), dir: "." }],
+    });
+
+    const files = render(rooted, current);
+
+    const { plugins } = Marketplace.parse(
+      JSON.parse(fileAt(files, ".claude-plugin/marketplace.json")),
+    );
+
+    expect(plugins).toContainEqual({
+      name: "rooted",
+      description: "rooted upstream. From acme/rooted.",
+      source: { source: "url", url: "https://github.com/acme/rooted.git", sha: SHA_A },
+      strict: false,
+      skills: ["./"],
+    });
+    expect(fileAt(files, "README.md")).toContain(
+      `| [rooted](https://github.com/acme/rooted/tree/${SHA_A}) | rooted upstream. |`,
+    );
+  });
+
+  it("lists skills that share a source and commit under one skills-field entry", () => {
+    const shared = catalog({
+      upstream: [upstream("c-skill", "acme/tools"), upstream("a-skill", "acme/tools")],
+    });
+
+    expect(fileAt(render(shared, current), "package.json")).toBe(
+      jsonFile({
+        name: "estack",
+        version: "1.0.0",
+        skills: [{ source: `acme/tools#${SHA_A}`, skills: ["a-skill", "c-skill"] }],
+      }),
+    );
+  });
+
+  it("writes the README table between the markers and leaves the rest of the README alone", () => {
+    const readme = fileAt(render(catalog(), current), "README.md");
+
+    expect(readme).toMatch(/^# estack\n\n<!-- skills:start -->\n\n### estack\n/u);
+    expect(readme).toMatch(/\n\n<!-- skills:end -->\n\nafter\n$/u);
+    expect(readme).not.toContain("old");
+  });
+
+  it("summarizes each skill by its first sentence and links upstream skills at the locked commit", () => {
+    const readme = fileAt(render(catalog(), current), "README.md");
+
+    expect(readme).toContain(String.raw`| [vet](./skills/vet) | Audit a plan \| a claim. |`);
+    expect(readme).toContain(
+      `| [solo](https://github.com/Org/Repo.js/tree/${SHA_B}/skills/solo) | solo upstream. | [Org/Repo.js](https://github.com/Org/Repo.js) |`,
+    );
+  });
+
+  it("renders the same files when run on its own output", () => {
+    const once = render(catalog(), current);
+    const again = render(catalog(), { ...current, readme: fileAt(once, "README.md") });
+
+    expect(again).toStrictEqual(once);
+  });
+
+  it.each([
+    [
+      "a content plugin named like an upstream skill",
+      catalog({ name: "solo" }),
+      README,
+      "plugin name solo is used twice",
+    ],
+    [
+      "an own skill named like an upstream pick",
+      catalog({ own: [{ name: "solo", description: "Mine." }] }),
+      README,
+      "skill solo is both an own skill and an upstream pick",
+    ],
+    [
+      "a README without markers",
+      catalog(),
+      "# estack\n",
+      "README.md needs <!-- skills:start --> and <!-- skills:end -->",
+    ],
+    [
+      "a README with the markers swapped",
+      catalog(),
+      "<!-- skills:end -->\n<!-- skills:start -->\n",
+      "in that order",
+    ],
+  ])("refuses %s", (_case, input, readme, message) => {
+    expect(() => render(input, { ...current, readme })).toThrow(message);
+  });
+});

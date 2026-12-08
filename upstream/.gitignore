@@ -1,0 +1,6 @@
+# skills-lock.json is the record. The skills CLI fetches the pristine copies
+# into .agents/ and links them into a folder for each agent it detects, such as
+# .claude/, so track only this file and the lock.
+*
+!.gitignore
+!skills-lock.json
