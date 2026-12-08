@@ -1,0 +1,222 @@
+{
+  "name": "estack",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Personal agent skills plus curated third-party picks, shipped as a Claude Code marketplace and a skills pack.",
+  "homepage": "https://github.com/ewhanhan/estack#readme",
+  "bugs": {
+    "url": "https://github.com/ewhanhan/estack/issues"
+  },
+  "license": "MIT AND CC-BY-3.0 AND CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ewhanhan/estack.git"
+  },
+  "files": [
+    "skills"
+  ],
+  "type": "module",
+  "scripts": {
+    "gen": "vpx scripts/gen.ts",
+    "update-upstream": "vpx scripts/update-upstream.ts",
+    "check-skills": "vpx scripts/check-skills.ts",
+    "test": "vp test",
+    "test:install": "vpx scripts/test-install.ts",
+    "check": "vp check"
+  },
+  "devDependencies": {
+    "@interfere/landmines": "^0.1.1",
+    "@types/node": "^26.6.5",
+    "@types/spdx-expression-parse": "4.0.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "skills": "1.10.1",
+    "spdx-expression-parse": "5.0.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "ultracite": "^8.3.2",
+    "vite-plus": "catalog:",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "skills": [
+    {
+      "source": "addyosmani/agent-skills#57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "skills": [
+        "api-and-interface-design",
+        "source-driven-development"
+      ]
+    },
+    {
+      "source": "antfu/skills#4d26183aa3b91563455ad335ddaecd110711b59c",
+      "skills": [
+        "antfu-create-pr"
+      ]
+    },
+    {
+      "source": "antfu/skills#891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "skills": [
+        "antfu-simplify",
+        "pnpm",
+        "vite",
+        "vitest"
+      ]
+    },
+    {
+      "source": "ast-grep/agent-skill#0613dc7f82bbfb3b557380b54726b92f73358460",
+      "skills": [
+        "ast-grep"
+      ]
+    },
+    {
+      "source": "astral-sh/agent-plugins#5909ea5a409ca1c5cd089c5129fcd0c3467cf67f",
+      "skills": [
+        "ty",
+        "uv"
+      ]
+    },
+    {
+      "source": "ChromeDevTools/chrome-devtools-mcp#df9c2410fd016eb67514afb07f5b2d8c548b6cc7",
+      "skills": [
+        "chrome-devtools-cli"
+      ]
+    },
+    {
+      "source": "cli/cli#2006248664a76fafebb5a2914f81fcd4013b0200",
+      "skills": [
+        "gh"
+      ]
+    },
+    {
+      "source": "currents-dev/playwright-best-practices-skill#0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+      "skills": [
+        "playwright-best-practices"
+      ]
+    },
+    {
+      "source": "DeckardGer/tanstack-agent-skills#b2fc14c974b2ca09b38de09c28237f240175205b",
+      "skills": [
+        "tanstack-query-best-practices"
+      ]
+    },
+    {
+      "source": "docker/skills#826ccc6fa8173a008868947737bff75a1adf9ba3",
+      "skills": [
+        "docker-build-strategies",
+        "docker-compose-patterns",
+        "docker-docs",
+        "docker-project-foundations"
+      ]
+    },
+    {
+      "source": "dotnet/skills#be664fd4c036057473bf46a31023b243a45e00d4",
+      "skills": [
+        "assertion-quality",
+        "grade-tests",
+        "test-anti-patterns",
+        "test-gap-analysis",
+        "test-smell-detection",
+        "test-tagging",
+        "test-value-evidence"
+      ]
+    },
+    {
+      "source": "emilkowalski/skills#5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "skills": [
+        "break-ui"
+      ]
+    },
+    {
+      "source": "GoogleChrome/modern-web-guidance#583b65a74d801452949eee62242c1e432b804b1e",
+      "skills": [
+        "modern-web-guidance"
+      ]
+    },
+    {
+      "source": "grndlvl/software-patterns#85e94a3bc19e9063a51b12289bb027a8bfbb13e8",
+      "skills": [
+        "gof-patterns"
+      ]
+    },
+    {
+      "source": "Jeffallan/claude-skills#a9c76ea7dd65cf16ab1f035273a96baecd784a32",
+      "skills": [
+        "typescript-pro"
+      ]
+    },
+    {
+      "source": "kucherenko/jscpd#876b9c081782f1b4bff7d765da979afc5a4ed02f",
+      "skills": [
+        "dry-refactoring"
+      ]
+    },
+    {
+      "source": "mcollina/skills#c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
+      "skills": [
+        "node"
+      ]
+    },
+    {
+      "source": "pproenca/dot-skills#cf93c57cac89d6fc3e4194686000411567f5caf3",
+      "skills": [
+        "react-refactor",
+        "zod"
+      ]
+    },
+    {
+      "source": "pydantic/skills#06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "skills": [
+        "pydantic"
+      ]
+    },
+    {
+      "source": "rolldown/tsdown#94569ba088826ec57b8cb5adc30446fd9d1e3306",
+      "skills": [
+        "tsdown"
+      ]
+    },
+    {
+      "source": "Sekyls/google-developer-docs-style#7ac059a4b68d9790a0b188229c48816093ad2cbf",
+      "skills": [
+        "google-developer-docs-style"
+      ]
+    },
+    {
+      "source": "vercel-labs/skills#1c51a11654c2a8eded1b2ab21f48c76d18795ab2",
+      "skills": [
+        "find-skills"
+      ]
+    },
+    {
+      "source": "vercel/components.build#0861fbcfe4f78c50eaafc202f5fb7661d641ddff",
+      "skills": [
+        "building-components"
+      ]
+    },
+    {
+      "source": "vercel/turborepo#cd28c2cb81ace6219c6039433371413bcca9df07",
+      "skills": [
+        "turborepo"
+      ]
+    },
+    {
+      "source": "WH-2099/mermaid-skill#982d9035231312c527197501a882cf6c8f4394cc",
+      "skills": [
+        "mermaid"
+      ]
+    },
+    {
+      "source": "wshobson/agents#31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "skills": [
+        "bash-defensive-patterns",
+        "error-handling-patterns"
+      ]
+    }
+  ]
+}
