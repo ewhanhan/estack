@@ -1,6 +1,6 @@
 {
   "name": "estack-pack",
-  "description": "estack plus every curated third-party skill",
+  "description": "estack plus every curated third-party skill and plugin",
   "dependencies": [
     "estack",
     "antfu-create-pr",
@@ -44,6 +44,7 @@
     "uv",
     "vite",
     "vitest",
-    "zod"
+    "zod",
+    "pstack@pstack-claude"
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "pstack-claude": {
+    "source": "michael-denyer/pstack-claude",
+    "plugins": ["pstack"]
+  }
+}

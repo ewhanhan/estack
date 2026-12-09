@@ -8,15 +8,19 @@ Pick one channel per agent. Two channels in the same agent load every skill twic
 
 ### Claude Code plugin
 
-Add the marketplace, then install a plugin at the scope you want: `user`, `project`, or `local`.
+Add the marketplaces, then install a plugin at the scope you want: `user`, `project`, or `local`.
 
 ```bash
 claude plugin marketplace add ewhanhan/estack
+claude plugin marketplace add michael-denyer/pstack-claude
 claude plugin install estack-pack@estack --scope project
 ```
 
 - `estack-pack` installs everything. It has no skills of its own and depends on `estack` and on one plugin per third-party skill, named after that skill. Claude Code installs those dependencies at the same scope.
 - Each third-party plugin fetches only its skill's folder, at the commit this repo pins.
+- `estack-pack` also depends on `pstack` from its author's marketplace, `pstack-claude`. Claude Code installs a plugin from another marketplace only when you added that marketplace, so add it first.
+- pstack installs a SessionStart hook that adds its routing instructions to every session.
+- The skills CLI and devDependency channels don't include pstack.
 - `estack` installs only the skills written in this repo.
 
 Claude Code prefixes each skill with its plugin name, for example `estack:vet`.
@@ -32,7 +36,7 @@ npx skills add ewhanhan/estack --skill '*' -g    # global
 
 ### devDependency
 
-This channel installs everything into one JavaScript project and keeps it in sync on every install.
+This channel installs every skill into one JavaScript project and keeps it in sync on every install.
 
 ```bash
 pnpm add -D skills github:ewhanhan/estack

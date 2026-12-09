@@ -28,11 +28,15 @@ const lock = (entry: Record<string, string | null> = {}) =>
     },
   });
 
+const marketplaces = (entry: Record<string, string | string[]> = {}, name = "tools-market") =>
+  JSON.stringify({ [name]: { source: "acme/market", plugins: ["helper"], ...entry } });
+
 const validRepo = {
   "package.json": packageJson("git+https://github.com/me/estack.git"),
   "README.md": "# estack\n",
   [VET]: skill("vet"),
   "upstream/skills-lock.json": lock(),
+  "upstream/marketplaces.json": marketplaces(),
   "upstream/.agents/skills/find-skills/SKILL.md": skill(
     "find-skills",
     "Finds skills. More detail.",
@@ -60,7 +64,7 @@ const repoWith = async (overrides: Record<string, string | null> = {}) => {
 };
 
 describe(loadRepo, () => {
-  it("reads package.json, README.md, the own skills, and the locked upstream skills", async () => {
+  it("reads package.json, README.md, the own skills, the locked upstream skills, and the external marketplaces", async () => {
     const { catalog, packageJson: pkg, readme } = await loadRepo(await repoWith());
     expect(catalog).toStrictEqual({
       name: "estack",
@@ -75,6 +79,7 @@ describe(loadRepo, () => {
           description: "Finds skills. More detail.",
         },
       ],
+      marketplaces: [{ name: "tools-market", source: "acme/market", plugins: ["helper"] }],
     });
     expect(pkg).toMatchObject({ version: "1.0.0", repository: { type: "git" } });
     expect(readme).toBe("# estack\n");
@@ -128,6 +133,34 @@ describe(loadRepo, () => {
     await expect(loadRepo(root)).rejects.toThrow("upstream/skills-lock.json: ✖ ");
   });
 
+  it.each([
+    [
+      "names a marketplace with a leading dot",
+      marketplaces({}, ".market"),
+      "marketplace names use only letters, digits, ., _, and -, and start with a letter or digit",
+    ],
+    [
+      "names a marketplace with ..",
+      marketplaces({}, "tools..market"),
+      "marketplace names must not contain ..",
+    ],
+    [
+      "names a plugin with a slash",
+      marketplaces({ plugins: ["acme/helper"] }),
+      "plugin names use only letters, digits, ., _, and -, and start with a letter or digit",
+    ],
+    [
+      "gives a URL as the source",
+      marketplaces({ source: "https://github.com/acme/market" }),
+      "source must be a GitHub owner/repo",
+    ],
+    ["lists no plugins", marketplaces({ plugins: [] }), "plugins must name at least one plugin"],
+    ["is missing", null, "file is missing"],
+  ])("refuses a marketplaces file that %s", async (_case, file, message) => {
+    const root = await repoWith({ "upstream/marketplaces.json": file });
+    await expect(loadRepo(root)).rejects.toThrow(`upstream/marketplaces.json: ✖ ${message}`);
+  });
+
   it("says how to restore a missing upstream copy", async () => {
     const root = await repoWith({ "upstream/.agents/skills/find-skills/SKILL.md": null });
     await expect(loadRepo(root)).rejects.toThrow(
@@ -140,6 +173,7 @@ describe(loadRepo, () => {
     const root = await repoWith({
       "package.json": packageJson("https://gitlab.com/me/estack"),
       "upstream/skills-lock.json": "{",
+      "upstream/marketplaces.json": "{",
       "README.md": null,
       [VET]: skill("other"),
     });
@@ -148,6 +182,7 @@ describe(loadRepo, () => {
 
     await expect(rejection).rejects.toThrow("repository.url is not a GitHub repository");
     await expect(rejection).rejects.toThrow("upstream/skills-lock.json: ✖");
+    await expect(rejection).rejects.toThrow("upstream/marketplaces.json: ✖");
     await expect(rejection).rejects.toThrow("README.md: ✖ file is missing");
     await expect(rejection).rejects.toThrow(`${VET}: ✖`);
   });

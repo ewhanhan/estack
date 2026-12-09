@@ -4,7 +4,7 @@ import parseSpdx from "spdx-expression-parse";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 import { OWN_SKILLS_DIR } from "./catalog.ts";
-import type { Catalog } from "./catalog.ts";
+import type { Catalog, ExternalMarketplace } from "./catalog.ts";
 
 /** The repository root. Every path the scripts read or write is relative to it. */
 export const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
@@ -16,6 +16,9 @@ const FRONTMATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---(?:\r?\n|$)/u;
 const GITHUB_URL = /github\.com[/:](?<owner>[\w.-]+)\/(?<repo>[\w.-]+?)(?:\.git)?$/u;
 const FULL_SHA = /^[0-9a-f]{40}$/u;
 const SKILL_FILE = /(?:^|\/)SKILL\.md$/u;
+const GITHUB_REPO = /^[\w.-]+\/[\w.-]+$/u;
+const PLUGIN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
+const NAME_RULE = "use only letters, digits, ., _, and -, and start with a letter or digit";
 const UNPINNED = "must be a full commit SHA; run `vp run update-upstream`";
 
 const fileText = z.string({
@@ -88,6 +91,34 @@ const LockFile = json.pipe(
       }),
     ),
   }),
+);
+
+const MarketplaceName = z
+  .string()
+  .regex(PLUGIN_NAME, `marketplace names ${NAME_RULE}`)
+  .refine((name) => !name.includes(".."), "marketplace names must not contain ..");
+
+const MarketplacesFile = json.pipe(
+  z
+    .record(
+      MarketplaceName,
+      z.object({
+        source: z.string().regex(GITHUB_REPO, "source must be a GitHub owner/repo"),
+        plugins: z
+          .array(z.string().regex(PLUGIN_NAME, `plugin names ${NAME_RULE}`))
+          .min(1, "plugins must name at least one plugin"),
+      }),
+      {
+        // WARNING: zod reports a bad key only as "Invalid key in record" and keeps the key schema's messages in issue.issues.
+        error: (issue) =>
+          issue.code === "invalid_key" ? issue.issues.map((i) => i.message).join("; ") : undefined,
+      },
+    )
+    .transform((file) =>
+      Object.entries(file).map(
+        ([name, { source, plugins }]) => ({ name, source, plugins }) satisfies ExternalMarketplace,
+      ),
+    ),
 );
 
 const UpstreamSkillFile = frontmatter.pipe(z.object({ description: z.string() }));
@@ -212,42 +243,42 @@ const readUpstream = async (root: string) => {
 };
 
 /**
- * Reads and validates every input that `render` needs: package.json, README.md, the own skills, and
- * upstream/skills-lock.json with the pristine copies that `skills install` restores under upstream/.agents/skills.
+ * Reads and validates every input that `render` needs: package.json, README.md, the own skills,
+ * upstream/skills-lock.json with the pristine copies that `skills install` restores under upstream/.agents/skills, and
+ * upstream/marketplaces.json, which names the third-party plugin marketplaces and the plugins the pack depends on.
  *
  * @throws {Error} An error that names each invalid file and every problem in it.
  */
 export const loadRepo = async (root = REPO_ROOT) => {
-  const settled = await Promise.allSettled([
+  const inputs = [
     readParsed(PackageJson, root, "package.json"),
     loadOwnSkills(root),
     readUpstream(root),
+    readParsed(MarketplacesFile, root, "upstream/marketplaces.json"),
     readParsed(fileText, root, "README.md"),
-  ]);
+  ] as const;
 
-  const [packageJson, own, upstream, readme] = settled;
+  const settled = await Promise.allSettled(inputs);
 
-  if (
-    packageJson.status === "rejected" ||
-    own.status === "rejected" ||
-    upstream.status === "rejected" ||
-    readme.status === "rejected"
-  ) {
-    const failures = settled.flatMap((r) =>
-      r.status === "rejected"
-        ? [r.reason instanceof Error ? r.reason.message : String(r.reason)]
-        : [],
-    );
+  const failures = settled.flatMap((r) =>
+    r.status === "rejected"
+      ? [r.reason instanceof Error ? r.reason.message : String(r.reason)]
+      : [],
+  );
 
+  if (failures.length > 0) {
     throw new Error(failures.join("\n"));
   }
 
+  const [packageJson, own, upstream, marketplaces, readme] = await Promise.all(inputs);
+
   const catalog: Catalog = {
-    name: packageJson.value.name,
-    repo: parseRepoSlug(packageJson.value.repository.url),
-    own: own.value,
-    upstream: upstream.value,
+    name: packageJson.name,
+    repo: parseRepoSlug(packageJson.repository.url),
+    own,
+    upstream,
+    marketplaces,
   };
 
-  return { catalog, packageJson: packageJson.value, readme: readme.value };
+  return { catalog, packageJson, readme };
 };

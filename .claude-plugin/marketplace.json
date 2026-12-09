@@ -3,6 +3,9 @@
   "owner": {
     "name": "ewhanhan"
   },
+  "allowCrossMarketplaceDependenciesOn": [
+    "pstack-claude"
+  ],
   "plugins": [
     {
       "name": "estack",
@@ -11,7 +14,7 @@
     },
     {
       "name": "estack-pack",
-      "description": "estack plus every curated third-party skill",
+      "description": "estack plus every curated third-party skill and plugin",
       "source": "./plugins/estack-pack"
     },
     {

@@ -22,6 +22,16 @@ export interface UpstreamSkill {
   description: string;
 }
 
+/** A plugin marketplace other than this repo's. The pack depends on its plugins, and Claude Code installs them from it. */
+export interface ExternalMarketplace {
+  /** The marketplace's `name`, which follows `@` in a plugin id. */
+  name: string;
+  /** GitHub `owner/repo` that hosts the marketplace, as `claude plugin marketplace add` takes it. */
+  source: string;
+  /** The plugins the pack depends on. */
+  plugins: string[];
+}
+
 /** A JSON value: what every generated .json file holds. */
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
@@ -31,6 +41,7 @@ export interface Catalog {
   repo: RepoSlug;
   own: OwnSkill[];
   upstream: UpstreamSkill[];
+  marketplaces: ExternalMarketplace[];
 }
 
 /** A file that {@link render} produces: a repo-relative path and the file's complete contents. */
@@ -127,15 +138,20 @@ const replaceBlock = (readme: string, block: string) => {
  *
  * - `.claude-plugin/marketplace.json` lists the content plugin, the pack plugin, and one wrapper plugin per upstream
  *   skill, named after the skill. A wrapper checks out only the skill's folder at the locked commit, so it cannot pick
- *   up sibling skills or clash with a plugin manifest the source repo ships.
- * - The pack plugin's `plugin.json` depends on the content plugin and every wrapper, so one install brings them all
- *   in at the scope the user picked.
+ *   up sibling skills or clash with a plugin manifest the source repo ships. When the catalog names external
+ *   marketplaces, `allowCrossMarketplaceDependenciesOn` lists them; Claude Code installs a dependency from another
+ *   marketplace only when the root marketplace allows it.
+ * - The pack plugin's `plugin.json` depends on the content plugin, every wrapper, and each external plugin as
+ *   `plugin@marketplace`, so one install brings them all in at the scope the user picked. An external plugin keeps its
+ *   own id and comes from its own marketplace.
  * - `package.json` gets a `skills` field that pins each upstream skill to its locked commit. `skills sync` reads it in
- *   a project that depends on this package, and links the own skills from the package itself.
+ *   a project that depends on this package, and links the own skills from the package itself. External plugins stay
+ *   out of it, and out of the README table, because those list skills only.
  * - `README.md` gets the skill table between its `<!-- skills:start -->` and `<!-- skills:end -->` markers.
  *
  * @param current - The hand-written package.json and README.md that the generated parts go into.
- * @throws {Error} When two plugins or two skills share a name, or the README lacks its markers.
+ * @throws {Error} When two plugins or two skills share a name, or the README lacks its markers. Plugin names clash
+ *   across marketplaces too, because Claude Code prefixes each skill with its plugin name alone.
  */
 export const render = (
   catalog: Catalog,
@@ -153,7 +169,16 @@ export const render = (
     skills: ["./"],
   }));
 
-  const pluginClash = firstDuplicate([name, pack, ...upstream.map((s) => s.name)]);
+  const externalPlugins = catalog.marketplaces.flatMap((m) =>
+    m.plugins.map((plugin) => ({ plugin, id: `${plugin}@${m.name}` })),
+  );
+
+  const pluginClash = firstDuplicate([
+    name,
+    pack,
+    ...upstream.map((s) => s.name),
+    ...externalPlugins.map((p) => p.plugin),
+  ]);
 
   if (pluginClash !== undefined) {
     throw new Error(`plugin name ${pluginClash} is used twice`);
@@ -168,26 +193,37 @@ export const render = (
   }
 
   const packDir = `plugins/${pack}`;
-  const packDescription = `${name} plus every curated third-party skill`;
+  const packDescription = `${name} plus every curated third-party skill and plugin`;
 
-  const marketplace = {
-    name,
-    owner: { name: repo.owner },
-    plugins: [
-      {
-        name,
-        description: `Skills authored in ${repo.owner}/${repo.repo}`,
-        source: "./",
-      },
-      { name: pack, description: packDescription, source: `./${packDir}` },
-      ...wrappers,
-    ],
-  };
+  const allowCrossMarketplaceDependenciesOn = catalog.marketplaces
+    .map((m) => m.name)
+    .toSorted((a, b) => collator.compare(a, b));
+
+  const owner = { name: repo.owner };
+
+  const plugins = [
+    {
+      name,
+      description: `Skills authored in ${repo.owner}/${repo.repo}`,
+      source: "./",
+    },
+    { name: pack, description: packDescription, source: `./${packDir}` },
+    ...wrappers,
+  ];
+
+  const marketplace =
+    allowCrossMarketplaceDependenciesOn.length > 0
+      ? { name, owner, allowCrossMarketplaceDependenciesOn, plugins }
+      : { name, owner, plugins };
 
   const packPlugin = {
     name: pack,
     description: packDescription,
-    dependencies: [name, ...upstream.map((s) => s.name)],
+    dependencies: [
+      name,
+      ...upstream.map((s) => s.name),
+      ...externalPlugins.map((p) => p.id).toSorted((a, b) => collator.compare(a, b)),
+    ],
   };
 
   const pinnedSources = Map.groupBy(

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
-import type { Catalog, GeneratedFile, Json, UpstreamSkill } from "./catalog.ts";
+import type {
+  Catalog,
+  ExternalMarketplace,
+  GeneratedFile,
+  Json,
+  UpstreamSkill,
+} from "./catalog.ts";
 import { render } from "./catalog.ts";
 
 const Marketplace = z.object({ plugins: z.array(z.json()) });
@@ -18,6 +24,9 @@ const upstream = (name: string, source: string, commit = SHA_A) =>
     description: `${name} upstream.`,
   }) satisfies UpstreamSkill;
 
+const external = (name: string, plugins: string[]) =>
+  ({ name, plugins, source: `acme/${name}` }) satisfies ExternalMarketplace;
+
 const catalog = (overrides: Partial<Catalog> = {}) =>
   ({
     name: "estack",
@@ -28,6 +37,7 @@ const catalog = (overrides: Partial<Catalog> = {}) =>
       upstream("a-skill", "acme/tools"),
       upstream("solo", "Org/Repo.js", SHA_B),
     ],
+    marketplaces: [],
     ...overrides,
   }) satisfies Catalog;
 
@@ -62,7 +72,7 @@ describe(render, () => {
           },
           {
             name: "estack-pack",
-            description: "estack plus every curated third-party skill",
+            description: "estack plus every curated third-party skill and plugin",
             source: "./plugins/estack-pack",
           },
           {
@@ -112,10 +122,80 @@ describe(render, () => {
     ).toBe(
       jsonFile({
         name: "estack-pack",
-        description: "estack plus every curated third-party skill",
+        description: "estack plus every curated third-party skill and plugin",
         dependencies: ["estack", "a-skill", "b-skill", "solo"],
       }),
     );
+  });
+
+  it("makes the pack depend on each external plugin by its id in its own marketplace, after the wrappers", () => {
+    const withExternal = catalog({
+      marketplaces: [
+        external("zeta-market", ["helper"]),
+        external("alpha-market", ["zebra", "aid"]),
+      ],
+    });
+
+    expect(
+      fileAt(render(withExternal, current), "plugins/estack-pack/.claude-plugin/plugin.json"),
+    ).toBe(
+      jsonFile({
+        name: "estack-pack",
+        description: "estack plus every curated third-party skill and plugin",
+        dependencies: [
+          "estack",
+          "a-skill",
+          "b-skill",
+          "solo",
+          "aid@alpha-market",
+          "helper@zeta-market",
+          "zebra@alpha-market",
+        ],
+      }),
+    );
+  });
+
+  it("allows cross-marketplace dependencies on each external marketplace, between the owner and the plugins", () => {
+    const withExternal = catalog({
+      upstream: [],
+      marketplaces: [external("zeta-market", ["helper"]), external("alpha-market", ["aid"])],
+    });
+
+    expect(fileAt(render(withExternal, current), ".claude-plugin/marketplace.json")).toBe(
+      jsonFile({
+        name: "estack",
+        owner: { name: "me" },
+        allowCrossMarketplaceDependenciesOn: ["alpha-market", "zeta-market"],
+        plugins: [
+          { name: "estack", description: "Skills authored in me/estack", source: "./" },
+          {
+            name: "estack-pack",
+            description: "estack plus every curated third-party skill and plugin",
+            source: "./plugins/estack-pack",
+          },
+        ],
+      }),
+    );
+  });
+
+  it("leaves the cross-marketplace allowlist out when no external marketplace is given", () => {
+    const marketplace: unknown = JSON.parse(
+      fileAt(render(catalog(), current), ".claude-plugin/marketplace.json"),
+    );
+
+    expect(marketplace).not.toHaveProperty("allowCrossMarketplaceDependenciesOn");
+  });
+
+  it("keeps external plugins out of the package.json skills field and the README table, which list skills only", () => {
+    const plain = render(catalog(), current);
+
+    const withExternal = render(
+      catalog({ marketplaces: [external("tools-market", ["helper"])] }),
+      current,
+    );
+
+    expect(fileAt(withExternal, "package.json")).toBe(fileAt(plain, "package.json"));
+    expect(fileAt(withExternal, "README.md")).toBe(fileAt(plain, "README.md"));
   });
 
   it("pins each upstream skill in the package.json skills field and keeps every other field", () => {
@@ -199,6 +279,20 @@ describe(render, () => {
       catalog({ name: "solo" }),
       README,
       "plugin name solo is used twice",
+    ],
+    [
+      "an external plugin named like an upstream skill",
+      catalog({ marketplaces: [external("tools-market", ["solo"])] }),
+      README,
+      "plugin name solo is used twice",
+    ],
+    [
+      "two external plugins with one name in different marketplaces",
+      catalog({
+        marketplaces: [external("one-market", ["twin"]), external("two-market", ["twin"])],
+      }),
+      README,
+      "plugin name twin is used twice",
     ],
     [
       "an own skill named like an upstream pick",

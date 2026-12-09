@@ -26,9 +26,11 @@ and checks that every skill lands where it should:
   skills sync    A project with estack as a git devDependency gets the own
                  skills from the installed package and every upstream skill
                  at the commit upstream/skills-lock.json pins.
-  claude plugin  Installing the pack at project scope installs every plugin
-                 at that scope, each one loads, and each wrapper exposes only
-                 its own skill.
+  claude plugin  With the snapshot and each marketplace in
+                 upstream/marketplaces.json added, installing the pack at
+                 project scope installs every plugin at that scope, the
+                 third-party plugins from those marketplaces included. Each
+                 one loads, and each wrapper exposes only its own skill.
 
 The snapshot is one git commit of the tracked and unignored files, which is
 what a consumer fetches after you push. Routes run one at a time because they
@@ -247,18 +249,16 @@ const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
 
   run(project, "git", ["init", "--quiet"]);
   claude("marketplace", "add", snapshot);
+
+  for (const { source } of catalog.marketplaces) {
+    claude("marketplace", "add", source);
+  }
+
   claude("install", `${pack}@${catalog.name}`, "--scope", "project");
 
   const listed = PluginList.parse(JSON.parse(claude("list", "--json")));
 
-  const expected = [
-    { plugin: catalog.name, skills: catalog.own.map((s) => s.name) },
-    { plugin: pack, skills: [] },
-    ...catalog.upstream.map((s) => ({ plugin: s.name, skills: [s.name] })),
-  ];
-
-  const problems = expected.flatMap(({ plugin, skills }) => {
-    const id = `${plugin}@${catalog.name}`;
+  const loadProblems = (id: string) => {
     const entry = listed.find((p) => p.id === id);
 
     if (entry === undefined) {
@@ -273,8 +273,27 @@ const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
       return [`${id} failed to load: ${entry.errors.join("; ")}`];
     }
 
-    return compareNames(id, loadedSkills(claude("details", id)), skills);
+    return [];
+  };
+
+  const expected = [
+    { plugin: catalog.name, skills: catalog.own.map((s) => s.name) },
+    { plugin: pack, skills: [] },
+    ...catalog.upstream.map((s) => ({ plugin: s.name, skills: [s.name] })),
+  ];
+
+  const problems = expected.flatMap(({ plugin, skills }) => {
+    const id = `${plugin}@${catalog.name}`;
+    const failed = loadProblems(id);
+
+    return failed.length > 0
+      ? failed
+      : compareNames(id, loadedSkills(claude("details", id)), skills);
   });
+
+  const externalProblems = catalog.marketplaces.flatMap((m) =>
+    m.plugins.flatMap((plugin) => loadProblems(`${plugin}@${m.name}`)),
+  );
 
   return [
     ...compareNames(
@@ -283,6 +302,7 @@ const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
       expected.map(({ plugin }) => `${plugin}@${catalog.name}`),
     ),
     ...problems,
+    ...externalProblems,
   ];
 };
 

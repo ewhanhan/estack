@@ -1,6 +1,9 @@
-# skills-lock.json is the record. The skills CLI fetches the pristine copies
-# into .agents/ and links them into a folder for each agent it detects, such as
-# .claude/, so track only this file and the lock.
+# Track only the records. skills-lock.json pins each third-party skill to a
+# commit, and marketplaces.json names each third-party plugin marketplace and
+# the plugins the pack depends on from it. The skills CLI fetches the pristine
+# skill copies into .agents/ and links them into a folder for each agent it
+# detects, such as .claude/.
 *
 !.gitignore
 !skills-lock.json
+!marketplaces.json
