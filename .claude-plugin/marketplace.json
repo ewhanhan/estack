@@ -38,7 +38,7 @@
         "source": "git-subdir",
         "url": "https://github.com/antfu/skills.git",
         "path": "skills/antfu-simplify",
-        "sha": "891e3274dce6202665d6ad8bf5c5e629c102f31f"
+        "sha": "4d26183aa3b91563455ad335ddaecd110711b59c"
       },
       "strict": false,
       "skills": [
@@ -60,27 +60,13 @@
       ]
     },
     {
-      "name": "assertion-quality",
-      "description": "Analyze weak, shallow, trivial, self-referential, assertion-free, or presence-only assertions; Contains fragments or totals replacing predictable generated code, JSON, CLI, report, or protocol output. From dotnet/skills.",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/dotnet/skills.git",
-        "path": "plugins/dotnet-test/skills/assertion-quality",
-        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
-      },
-      "strict": false,
-      "skills": [
-        "./"
-      ]
-    },
-    {
       "name": "ast-grep",
       "description": "Guide for writing ast-grep rules to perform structural code search and analysis. From ast-grep/agent-skill.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/ast-grep/agent-skill.git",
         "path": "ast-grep/skills/ast-grep",
-        "sha": "0613dc7f82bbfb3b557380b54726b92f73358460"
+        "sha": "eeaf83b410a230308f611dccdb8c701c1c667e20"
       },
       "strict": false,
       "skills": [
@@ -108,7 +94,7 @@
         "source": "git-subdir",
         "url": "https://github.com/emilkowalski/skills.git",
         "path": "skills/break-ui",
-        "sha": "5feb47473c2b4f0b160c7d82f5361e0669e6864f"
+        "sha": "8191efe18fc813cc77854c0b7dc10960d18130fa"
       },
       "strict": false,
       "skills": [
@@ -136,7 +122,7 @@
         "source": "git-subdir",
         "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp.git",
         "path": "skills/chrome-devtools-cli",
-        "sha": "df9c2410fd016eb67514afb07f5b2d8c548b6cc7"
+        "sha": "09ccf1c00bcbe3fa8d4d89fd1313c6cca69bc0e9"
       },
       "strict": false,
       "skills": [
@@ -283,20 +269,6 @@
       ]
     },
     {
-      "name": "grade-tests",
-      "description": "Grade curated individual tests for readiness, A-F quality and improvements. From dotnet/skills.",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/dotnet/skills.git",
-        "path": "plugins/dotnet-test/skills/grade-tests",
-        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
-      },
-      "strict": false,
-      "skills": [
-        "./"
-      ]
-    },
-    {
       "name": "mermaid",
       "description": "Generate Mermaid diagrams from user requirements. From WH-2099/mermaid-skill.",
       "source": {
@@ -359,7 +331,7 @@
         "source": "git-subdir",
         "url": "https://github.com/antfu/skills.git",
         "path": "skills/pnpm",
-        "sha": "891e3274dce6202665d6ad8bf5c5e629c102f31f"
+        "sha": "4d26183aa3b91563455ad335ddaecd110711b59c"
       },
       "strict": false,
       "skills": [
@@ -423,13 +395,13 @@
       ]
     },
     {
-      "name": "test-anti-patterns",
-      "description": "Audit a test file or suite; produce a severity-ranked diagnostic report. From dotnet/skills.",
+      "name": "test-evidence",
+      "description": "ALWAYS USE when tagging or classifying tests with traits, proving tests detect a specific code change, or verifying/closing surviving mutation gaps in ANY language: tag, label, categorize, or audit existing tests by standard traits (positive, negative, boundary, critical-path, smoke, regression; audit happy-vs-error mix; Go defaults to reports); prove tests catch a PR, commit, bug fix, or feature defect with authorized red-green counterfactual runs, or predict detection statically; verify surviving mutations (including guard/exception cases) or close verified gaps in a partial suite. From dotnet/skills.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/dotnet/skills.git",
-        "path": "plugins/dotnet-test/skills/test-anti-patterns",
-        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
+        "path": "plugins/dotnet-test/skills/test-evidence",
+        "sha": "11b7f5ffa8d773555ec100c3a615a33aed62af3c"
       },
       "strict": false,
       "skills": [
@@ -437,55 +409,13 @@
       ]
     },
     {
-      "name": "test-gap-analysis",
-      "description": "Find caller-visible production changes existing tests would miss through pseudo-mutation analysis; verify candidates or close gaps only when requested. From dotnet/skills.",
+      "name": "test-review",
+      "description": "ALWAYS USE for read-only test quality reviews, audits, or per-test grading in ANY language (C#/.NET, Python/pytest, JS/TS/Jest/Vitest, Java/JUnit, Go, Rust, C++, Ruby, Kotlin, Swift, PowerShell): grade tests, review a named test, Pass/Failed/Uncertain or A-F grades for methods, files, or bounded PR diffs; weak, shallow, self-referential, assertion-free, or Contains/fragment assertions on predictable output; severity-ranked audits of flaky, tautological, swallowed-exception, or order-dependent tests; testsmells.org 19-smell reviews (Assertion Roulette, Mystery Guest, Sleepy Test); static pseudo-mutation blind spots (\"would existing tests catch a bug?\"). From dotnet/skills.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/dotnet/skills.git",
-        "path": "plugins/dotnet-test/skills/test-gap-analysis",
-        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
-      },
-      "strict": false,
-      "skills": [
-        "./"
-      ]
-    },
-    {
-      "name": "test-smell-detection",
-      "description": "Audits existing tests in any language using formal, research-backed test smell names and the testsmells.org 19-smell academic taxonomy. From dotnet/skills.",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/dotnet/skills.git",
-        "path": "plugins/dotnet-test/skills/test-smell-detection",
-        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
-      },
-      "strict": false,
-      "skills": [
-        "./"
-      ]
-    },
-    {
-      "name": "test-tagging",
-      "description": "Classifies existing tests by standard traits and reports their distribution. From dotnet/skills.",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/dotnet/skills.git",
-        "path": "plugins/dotnet-test/skills/test-tagging",
-        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
-      },
-      "strict": false,
-      "skills": [
-        "./"
-      ]
-    },
-    {
-      "name": "test-value-evidence",
-      "description": "Assess tests for an identified code or test change, feature, PR or commit. From dotnet/skills.",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/dotnet/skills.git",
-        "path": "plugins/dotnet-test/skills/test-value-evidence",
-        "sha": "be664fd4c036057473bf46a31023b243a45e00d4"
+        "path": "plugins/dotnet-test/skills/test-review",
+        "sha": "11b7f5ffa8d773555ec100c3a615a33aed62af3c"
       },
       "strict": false,
       "skills": [
@@ -499,7 +429,7 @@
         "source": "git-subdir",
         "url": "https://github.com/rolldown/tsdown.git",
         "path": "skills/tsdown",
-        "sha": "94569ba088826ec57b8cb5adc30446fd9d1e3306"
+        "sha": "98211ef89db068a4e6384d9c85a3246836876aa0"
       },
       "strict": false,
       "skills": [
@@ -569,7 +499,7 @@
         "source": "git-subdir",
         "url": "https://github.com/antfu/skills.git",
         "path": "skills/vite",
-        "sha": "891e3274dce6202665d6ad8bf5c5e629c102f31f"
+        "sha": "4d26183aa3b91563455ad335ddaecd110711b59c"
       },
       "strict": false,
       "skills": [
@@ -583,7 +513,7 @@
         "source": "git-subdir",
         "url": "https://github.com/antfu/skills.git",
         "path": "skills/vitest",
-        "sha": "891e3274dce6202665d6ad8bf5c5e629c102f31f"
+        "sha": "4d26183aa3b91563455ad335ddaecd110711b59c"
       },
       "strict": false,
       "skills": [

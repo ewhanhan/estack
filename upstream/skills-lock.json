@@ -8,7 +8,7 @@
       "sourceType": "github"
     },
     "antfu-simplify": {
-      "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
       "computedHash": "36a684783c6cafa65cd81a35c5c0952d849ba6d69981e01b84c6d2e935638b12",
       "skillPath": "skills/antfu-simplify/SKILL.md",
       "source": "antfu/skills",
@@ -21,16 +21,9 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
-    "assertion-quality": {
-      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
-      "computedHash": "d2957bf122ace52799c913dc4198e63783e8c601a5e6a3a3937897f9b9d122f6",
-      "skillPath": "plugins/dotnet-test/skills/assertion-quality/SKILL.md",
-      "source": "dotnet/skills",
-      "sourceType": "github"
-    },
     "ast-grep": {
-      "commit": "0613dc7f82bbfb3b557380b54726b92f73358460",
-      "computedHash": "66228b33a8e8327e2f3eeef8b7c9135bfd0e9ed11990529b0f1cef4d8fc7bf55",
+      "commit": "eeaf83b410a230308f611dccdb8c701c1c667e20",
+      "computedHash": "f6bea30f83c01f1108a435d113c6c5bcd56d0cc95b7175721942acdadeafda78",
       "skillPath": "ast-grep/skills/ast-grep/SKILL.md",
       "source": "ast-grep/agent-skill",
       "sourceType": "github"
@@ -43,8 +36,8 @@
       "sourceType": "github"
     },
     "break-ui": {
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
-      "computedHash": "1894de1316a753c8f7ad0d02c0f47dfdf373ac44b898ef740cb4cc6fc0487210",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "computedHash": "d7e20a46c17c41355c8464b7a51bbd0b83c5aa81861a37b4cdcc95b310461622",
       "skillPath": "skills/break-ui/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github"
@@ -57,8 +50,8 @@
       "sourceType": "github"
     },
     "chrome-devtools-cli": {
-      "commit": "df9c2410fd016eb67514afb07f5b2d8c548b6cc7",
-      "computedHash": "9692b81d1710664e978c5f61e665f4b06a4814eecb4b85408f3a95778d5be998",
+      "commit": "09ccf1c00bcbe3fa8d4d89fd1313c6cca69bc0e9",
+      "computedHash": "37c105409d86ea0e80fde89ff4be4c9b730751a960dfc4d2aebaacb07cd85ac5",
       "skillPath": "skills/chrome-devtools-cli/SKILL.md",
       "source": "ChromeDevTools/chrome-devtools-mcp",
       "sourceType": "github"
@@ -133,13 +126,6 @@
       "source": "Sekyls/google-developer-docs-style",
       "sourceType": "github"
     },
-    "grade-tests": {
-      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
-      "computedHash": "b8c11b45e8d6444e79386e7ee8a9f7597f74f32b4e66d847f86b2d0dffc8ce18",
-      "skillPath": "plugins/dotnet-test/skills/grade-tests/SKILL.md",
-      "source": "dotnet/skills",
-      "sourceType": "github"
-    },
     "mermaid": {
       "commit": "982d9035231312c527197501a882cf6c8f4394cc",
       "computedHash": "59f30f279fb6c21d60ecc419bd71c713d2e2a6b901a4429f9983bd4cd17fc516",
@@ -169,7 +155,7 @@
       "sourceType": "github"
     },
     "pnpm": {
-      "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
       "computedHash": "fb4c2b0f98b1e651fb217f2070e3782f2fa58fd7d9fb2745e9fefaf945b8c60e",
       "skillPath": "skills/pnpm/SKILL.md",
       "source": "antfu/skills",
@@ -203,44 +189,23 @@
       "source": "DeckardGer/tanstack-agent-skills",
       "sourceType": "github"
     },
-    "test-anti-patterns": {
-      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
-      "computedHash": "5991eef6aa53253ec6fad3011438ce4f99cd94eaf26e6c5a24ebcd9ac45ceba1",
-      "skillPath": "plugins/dotnet-test/skills/test-anti-patterns/SKILL.md",
+    "test-evidence": {
+      "commit": "11b7f5ffa8d773555ec100c3a615a33aed62af3c",
+      "computedHash": "9aff03399b94a0d44c4feb1a3298e1de66d66b0af06709e31b4098284cdcb2cf",
+      "skillPath": "plugins/dotnet-test/skills/test-evidence/SKILL.md",
       "source": "dotnet/skills",
       "sourceType": "github"
     },
-    "test-gap-analysis": {
-      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
-      "computedHash": "dfcc2aaf2b9268d8661c814bd4fc16175465ce77b967db6c2d4987bd2dfd61af",
-      "skillPath": "plugins/dotnet-test/skills/test-gap-analysis/SKILL.md",
-      "source": "dotnet/skills",
-      "sourceType": "github"
-    },
-    "test-smell-detection": {
-      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
-      "computedHash": "be263c6841c439e3ef3ad611c9cf3c7cb05f9d08762f75621b7873f410bdbe7c",
-      "skillPath": "plugins/dotnet-test/skills/test-smell-detection/SKILL.md",
-      "source": "dotnet/skills",
-      "sourceType": "github"
-    },
-    "test-tagging": {
-      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
-      "computedHash": "35ad9997986e300b3e426b933cdd081039e2668be5af8eea889a224c030a0354",
-      "skillPath": "plugins/dotnet-test/skills/test-tagging/SKILL.md",
-      "source": "dotnet/skills",
-      "sourceType": "github"
-    },
-    "test-value-evidence": {
-      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
-      "computedHash": "d3e0d752c48b8aa0b3be7d0d9026e533831a2d82d4e98339a0e062277873bd3b",
-      "skillPath": "plugins/dotnet-test/skills/test-value-evidence/SKILL.md",
+    "test-review": {
+      "commit": "11b7f5ffa8d773555ec100c3a615a33aed62af3c",
+      "computedHash": "b76d274028b512b71ac824b21c8df2e4d691a15a1134cbc83e81fff2e4fd5b36",
+      "skillPath": "plugins/dotnet-test/skills/test-review/SKILL.md",
       "source": "dotnet/skills",
       "sourceType": "github"
     },
     "tsdown": {
-      "commit": "94569ba088826ec57b8cb5adc30446fd9d1e3306",
-      "computedHash": "5afb90135fbc35697e4289a989a7952e1d370985bd0125b9c16c66cb4324c4b4",
+      "commit": "98211ef89db068a4e6384d9c85a3246836876aa0",
+      "computedHash": "2013883eee2159bf5f4be7fe69d82cf3fe7aea4b739e8f2b819fba0742e71213",
       "skillPath": "skills/tsdown/SKILL.md",
       "source": "rolldown/tsdown",
       "sourceType": "github"
@@ -274,14 +239,14 @@
       "sourceType": "github"
     },
     "vite": {
-      "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
       "computedHash": "db9eea82d8bf6ce0f60a4a1d94a626c718df7d97160b5f1d5b150647e0c401b3",
       "skillPath": "skills/vite/SKILL.md",
       "source": "antfu/skills",
       "sourceType": "github"
     },
     "vitest": {
-      "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
       "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
       "skillPath": "skills/vitest/SKILL.md",
       "source": "antfu/skills",

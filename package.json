@@ -56,12 +56,7 @@
     {
       "source": "antfu/skills#4d26183aa3b91563455ad335ddaecd110711b59c",
       "skills": [
-        "antfu-create-pr"
-      ]
-    },
-    {
-      "source": "antfu/skills#891e3274dce6202665d6ad8bf5c5e629c102f31f",
-      "skills": [
+        "antfu-create-pr",
         "antfu-simplify",
         "pnpm",
         "vite",
@@ -69,7 +64,7 @@
       ]
     },
     {
-      "source": "ast-grep/agent-skill#0613dc7f82bbfb3b557380b54726b92f73358460",
+      "source": "ast-grep/agent-skill#eeaf83b410a230308f611dccdb8c701c1c667e20",
       "skills": [
         "ast-grep"
       ]
@@ -82,7 +77,7 @@
       ]
     },
     {
-      "source": "ChromeDevTools/chrome-devtools-mcp#df9c2410fd016eb67514afb07f5b2d8c548b6cc7",
+      "source": "ChromeDevTools/chrome-devtools-mcp#09ccf1c00bcbe3fa8d4d89fd1313c6cca69bc0e9",
       "skills": [
         "chrome-devtools-cli"
       ]
@@ -115,19 +110,14 @@
       ]
     },
     {
-      "source": "dotnet/skills#be664fd4c036057473bf46a31023b243a45e00d4",
+      "source": "dotnet/skills#11b7f5ffa8d773555ec100c3a615a33aed62af3c",
       "skills": [
-        "assertion-quality",
-        "grade-tests",
-        "test-anti-patterns",
-        "test-gap-analysis",
-        "test-smell-detection",
-        "test-tagging",
-        "test-value-evidence"
+        "test-evidence",
+        "test-review"
       ]
     },
     {
-      "source": "emilkowalski/skills#5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "source": "emilkowalski/skills#8191efe18fc813cc77854c0b7dc10960d18130fa",
       "skills": [
         "break-ui"
       ]
@@ -176,7 +166,7 @@
       ]
     },
     {
-      "source": "rolldown/tsdown#94569ba088826ec57b8cb5adc30446fd9d1e3306",
+      "source": "rolldown/tsdown#98211ef89db068a4e6384d9c85a3246836876aa0",
       "skills": [
         "tsdown"
       ]
