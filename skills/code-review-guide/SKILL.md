@@ -2,10 +2,12 @@
 name: code-review-guide
 description: >-
   INVOKE THIS SKILL when reviewing a diff or PR for code health, deciding if a
-  change is ready to merge, or drafting review comments. Covers the code-health
-  review standard, the dimensions it grades (design, complexity, tests, naming,
-  comments, style), and severity-labeled, paste-ready comments
-  (Blocking/Nit/Optional/FYI).
+  change is ready to merge, drafting review comments (including from
+  /pr-review-toolkit:review-pr findings), or choosing whether a comment blocks.
+  Covers the code-health review standard, the dimensions it grades (design,
+  complexity, tests, naming, comments, style), severity as impact × likelihood,
+  and paste-ready comments labeled Blocking/Nit/Optional/FYI or with
+  Conventional Comments prefixes (`issue (blocking):`, `note:`).
 license: CC-BY-3.0 AND CC-BY-4.0
 metadata:
   author: ewhanhan
@@ -116,20 +118,38 @@ means "this code meets our standards."
 </comment_style>
 
 <severity_labels>
-Consider labeling the severity of your comments, differentiating required changes from guidelines or suggestions:
+Label every comment. Judge severity by impact × likelihood after merge, using the configurations and
+workflows the team actually uses. A cheap fix doesn't make a problem more severe.
 
-- **Blocking** — must change before approval (degrades code health, breaks functionality, or missing tests).
+- **Blocking** — merging breaks a documented or routine workflow, risks data loss or corruption, introduces
+  a security issue in normal use, omits behavior or tests required by the acceptance criteria, or leaves
+  overall code health worse than the base (see `<review_standard>`).
+  Otherwise, default to non-blocking for issues that require an uncommon setting, tests that only guard
+  against a future regression, and design cleanup in a PR that improves code health overall.
 - **Nit:** This is a minor thing. Technically you should do it, but it won't hugely impact things.
 - **Optional (or Consider):** I think this may be a good idea, but it's not strictly required.
 - **FYI:** I don't expect you to do this in this PR, but you may find this interesting to think about for the future.
-- **Praise** — something done well.
+- **Praise** — something done well. Leave one when it is sincere; never invent one.
+
+Where the team uses [Conventional Comments](https://conventionalcomments.org/), start each comment
+with the corresponding prefix instead of the severity label:
+
+- Blocking: `issue (blocking):`
+- Optional: `suggestion (non-blocking):` or `suggestion (test,non-blocking):` for an optional test
+- Nit: `nitpick (non-blocking):`
+- FYI: `note:` (always non-blocking)
+- Praise: `praise:`
 </severity_labels>
 
 <output_contract>
 **Verdict: `approve` | `needs-changes`** — one line of ship / no-ship rationale.
 
-Then list the findings, grouped by severity (Blocking first). Write each as a self-contained review comment
-that is ready to paste straight onto the PR at its line, tagged with its `<severity_labels>` level. Format each as:
+Use `needs-changes` if and only if at least one finding is Blocking. If you relabel a finding, update
+the verdict and summary to match. With three or more findings, follow the verdict with a ranked summary:
+one line per finding stating what must change before merge or can wait, and why.
+
+Group findings by severity (Blocking first). Write each as a self-contained review comment ready to paste
+onto the PR at its line. Replace `[Severity]` with the label or Conventional Comments prefix from `<severity_labels>`:
 
 **[Severity] · `path:line-range`**
 The issue, why it matters, and the concrete fix — written in the `<comment_style>` voice (about the code, kind,
@@ -138,10 +158,9 @@ explain why).
 When the fix is a small, concrete code change, append a GitHub _suggestion block_ (a fenced code block whose
 info-string is `suggestion`) holding the corrected line(s), so the author can apply it in one click.
 
-You may approve with non-blocking comments when the remaining items are minor, or when you are confident the
-author will appropriately address them. Close with a short list of what's done well (Praise). If the design is
-fundamentally wrong, lead with that and skip the line-level detail. Before finalizing: make sure you have
-reviewed every line you were asked to, looked at the context, and judged whether the change improves code health.
+Close with specific praise when warranted. If the design is fundamentally wrong, lead with that and skip
+the line-level detail. Before finalizing, check that you reviewed every requested line in context and
+judged whether the change improves code health.
 </output_contract>
 
 <grounding_rules>
