@@ -110,20 +110,25 @@
       ]
     },
     {
+      "source": "dotnet/skills#f7fc000c6c37424a5bcf2397a71f17b5fa9c8318",
+      "skills": [
+        "test-evidence"
+      ]
+    },
+    {
       "source": "dotnet/skills#11b7f5ffa8d773555ec100c3a615a33aed62af3c",
       "skills": [
-        "test-evidence",
         "test-review"
       ]
     },
     {
-      "source": "emilkowalski/skills#8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "source": "emilkowalski/skills#8660acef2380863cd8a6f40febd208e4f396d0d2",
       "skills": [
         "break-ui"
       ]
     },
     {
-      "source": "GoogleChrome/modern-web-guidance#583b65a74d801452949eee62242c1e432b804b1e",
+      "source": "GoogleChrome/modern-web-guidance#f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
       "skills": [
         "modern-web-guidance"
       ]
@@ -178,7 +183,7 @@
       ]
     },
     {
-      "source": "vercel-labs/skills#1c51a11654c2a8eded1b2ab21f48c76d18795ab2",
+      "source": "vercel-labs/skills#589a5553fa12fdb489a2b551c3a289f4db7ad4c4",
       "skills": [
         "find-skills"
       ]

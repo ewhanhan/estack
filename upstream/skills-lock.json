@@ -36,8 +36,8 @@
       "sourceType": "github"
     },
     "break-ui": {
-      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "computedHash": "d7e20a46c17c41355c8464b7a51bbd0b83c5aa81861a37b4cdcc95b310461622",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "computedHash": "4ce1a737ed6910504c4288d89229c1c55e2d14ee0928fa64f872bace1498a04f",
       "skillPath": "skills/break-ui/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github"
@@ -99,8 +99,8 @@
       "sourceType": "github"
     },
     "find-skills": {
-      "commit": "1c51a11654c2a8eded1b2ab21f48c76d18795ab2",
-      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "commit": "589a5553fa12fdb489a2b551c3a289f4db7ad4c4",
+      "computedHash": "eef1286b68248a1e06278bc21833a44f61d0bc9bea17a3191cc2a254b15313c7",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github"
@@ -134,8 +134,8 @@
       "sourceType": "github"
     },
     "modern-web-guidance": {
-      "commit": "583b65a74d801452949eee62242c1e432b804b1e",
-      "computedHash": "43dcfbde51ea1f9a77ba9bc5ff3ab80bd7326fcc3a2551e0a06b8e99643f0fbd",
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github"
@@ -190,8 +190,8 @@
       "sourceType": "github"
     },
     "test-evidence": {
-      "commit": "11b7f5ffa8d773555ec100c3a615a33aed62af3c",
-      "computedHash": "9aff03399b94a0d44c4feb1a3298e1de66d66b0af06709e31b4098284cdcb2cf",
+      "commit": "f7fc000c6c37424a5bcf2397a71f17b5fa9c8318",
+      "computedHash": "83db713d96f47aa596c043d48ddab65aed4520b72acb9ab76c2841802831f10e",
       "skillPath": "plugins/dotnet-test/skills/test-evidence/SKILL.md",
       "source": "dotnet/skills",
       "sourceType": "github"

@@ -94,7 +94,7 @@
         "source": "git-subdir",
         "url": "https://github.com/emilkowalski/skills.git",
         "path": "skills/break-ui",
-        "sha": "8191efe18fc813cc77854c0b7dc10960d18130fa"
+        "sha": "8660acef2380863cd8a6f40febd208e4f396d0d2"
       },
       "strict": false,
       "skills": [
@@ -215,12 +215,12 @@
     },
     {
       "name": "find-skills",
-      "description": "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. From vercel-labs/skills.",
+      "description": "Helps users discover and install agent skills. From vercel-labs/skills.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/vercel-labs/skills.git",
         "path": "skills/find-skills",
-        "sha": "1c51a11654c2a8eded1b2ab21f48c76d18795ab2"
+        "sha": "589a5553fa12fdb489a2b551c3a289f4db7ad4c4"
       },
       "strict": false,
       "skills": [
@@ -289,7 +289,7 @@
         "source": "git-subdir",
         "url": "https://github.com/GoogleChrome/modern-web-guidance.git",
         "path": "skills/modern-web-guidance",
-        "sha": "583b65a74d801452949eee62242c1e432b804b1e"
+        "sha": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0"
       },
       "strict": false,
       "skills": [
@@ -396,12 +396,12 @@
     },
     {
       "name": "test-evidence",
-      "description": "ALWAYS USE when tagging or classifying tests with traits, proving tests detect a specific code change, or verifying/closing surviving mutation gaps in ANY language: tag, label, categorize, or audit existing tests by standard traits (positive, negative, boundary, critical-path, smoke, regression; audit happy-vs-error mix; Go defaults to reports); prove tests catch a PR, commit, bug fix, or feature defect with authorized red-green counterfactual runs, or predict detection statically; verify surviving mutations (including guard/exception cases) or close verified gaps in a partial suite. From dotnet/skills.",
+      "description": "ALWAYS USE when tagging or classifying tests with traits, proving tests detect a specific code change, or verifying/closing surviving mutation gaps in ANY language: tag, label, categorize, or audit existing tests by standard traits (positive, negative, boundary, critical-path, smoke, regression; audit happy-vs-error mix; Go defaults to reports); prove tests catch a PR, commit, bug fix, or feature defect with authorized red-green counterfactual runs, or statically predict detection for that identified change; verify surviving mutations (including guard/exception cases) or close verified gaps in a partial suite. From dotnet/skills.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/dotnet/skills.git",
         "path": "plugins/dotnet-test/skills/test-evidence",
-        "sha": "11b7f5ffa8d773555ec100c3a615a33aed62af3c"
+        "sha": "f7fc000c6c37424a5bcf2397a71f17b5fa9c8318"
       },
       "strict": false,
       "skills": [
