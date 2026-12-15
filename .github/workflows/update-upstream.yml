@@ -127,6 +127,17 @@ jobs:
             del(.skills) == ($new[0] | del(.skills))
           '
 
+      - &check-main
+        name: Verify main still matches the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "::error::main changed during validation. Run the updater again."
+            exit 1
+          fi
+
       # https://github.com/peter-evans/create-pull-request#action-behaviour
       - name: Create or update the upstream PR
         id: pr
@@ -138,6 +149,8 @@ jobs:
           commit-message: "chore(upstream): refresh skill pins"
           body-path: ${{ runner.temp }}/update/changes.md
 
+      - *check-main
+
       # Set the repository variable UPSTREAM_AUTO_MERGE=false to leave updates open for review.
       # https://cli.github.com/manual/gh_pr_merge
       - name: Squash-merge the validated revision
@@ -146,9 +159,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ steps.pr.outputs.pull-request-number }}
           HEAD_SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
-        run: |
-          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
-            echo "::error::main changed during validation. Run the updater again."
-            exit 1
-          fi
-          gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
+        run: gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
