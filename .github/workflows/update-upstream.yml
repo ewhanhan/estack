@@ -1,0 +1,154 @@
+name: Update upstream skills
+
+on:
+  schedule:
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+    - cron: "17 3 * * *"
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate updates without opening or merging a pull request
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-upstream
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'ewhanhan/estack' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Refresh pins and regenerate catalogs
+        id: update
+        shell: bash
+        run: |
+          vp run update-upstream
+          if git diff --quiet HEAD -- upstream/skills-lock.json; then
+            echo "Upstream skills are up to date." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+          git show HEAD:upstream/skills-lock.json | jq -r --slurpfile new upstream/skills-lock.json '
+            .skills | to_entries[] |
+            .value as $old | $new[0].skills[.key] as $next |
+            select($old.commit != $next.commit) |
+            "- [\(.key)](https://github.com/\($old.source)/compare/\($old.commit)..\($next.commit))"
+          ' | tee "$RUNNER_TEMP/changes.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # Bot-created PRs can require approval to start CI. Test the actual update before publishing.
+      # https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs
+      - name: Validate updated skills and catalogs
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          (cd upstream && vp exec skills install --frozen-lockfile)
+          vp check
+          vp test
+          vp run check-skills
+          vp run gen --check
+          git diff --check
+          git diff HEAD > "$RUNNER_TEMP/upstream.patch"
+
+      # https://viteplus.dev/guide/package-management/dlx
+      - name: Test all three install routes
+        if: steps.update.outputs.changed == 'true'
+        env:
+          DISABLE_AUTOUPDATER: "1"
+        run: vp dlx --package @anthropic-ai/claude-code@2.1.347 -c 'vp run test:install'
+
+      - name: Cache skills under the new lockfile
+        if: steps.update.outputs.changed == 'true' && !inputs.dry_run
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: upstream/.agents/skills
+          key: skills-${{ hashFiles('upstream/skills-lock.json') }}
+
+      - name: Pass the validated update to the publisher
+        if: steps.update.outputs.changed == 'true' && !inputs.dry_run
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upstream-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/upstream.patch
+            ${{ runner.temp }}/changes.md
+          if-no-files-found: error
+          retention-days: 1
+
+  # Only this job has write access. It never installs or runs the updated skills.
+  publish:
+    needs: update
+    if: needs.update.outputs.artifact != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.update.outputs.artifact }}
+          path: ${{ runner.temp }}/update
+
+      - name: Apply only the lockfile and generated files
+        shell: bash
+        run: |
+          git apply --include=upstream/skills-lock.json \
+            --include=.claude-plugin/marketplace.json \
+            --include=plugins/estack-pack/.claude-plugin/plugin.json \
+            --include=package.json --include=README.md \
+            "$RUNNER_TEMP/update/upstream.patch"
+
+          # Auto-merge pin changes only, never new sources or package scripts.
+          git show HEAD:upstream/skills-lock.json | jq -e --slurpfile new upstream/skills-lock.json '
+            def sources: .skills | map_values({source, sourceType, skillPath});
+            sources == ($new[0] | sources)
+          '
+          git show HEAD:package.json | jq -e --slurpfile new package.json '
+            del(.skills) == ($new[0] | del(.skills))
+          '
+
+      # https://github.com/peter-evans/create-pull-request#action-behaviour
+      - name: Create or update the upstream PR
+        id: pr
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: automation/update-upstream
+          base: main
+          title: "chore(upstream): refresh skill pins"
+          commit-message: "chore(upstream): refresh skill pins"
+          body-path: ${{ runner.temp }}/update/changes.md
+
+      # Set the repository variable UPSTREAM_AUTO_MERGE=false to leave updates open for review.
+      # https://cli.github.com/manual/gh_pr_merge
+      - name: Squash-merge the validated revision
+        if: steps.pr.outputs.pull-request-number && vars.UPSTREAM_AUTO_MERGE != 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.pull-request-number }}
+          HEAD_SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "::error::main changed during validation. Run the updater again."
+            exit 1
+          fi
+          gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"

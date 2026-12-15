@@ -1,0 +1,63 @@
+name: Set up estack
+description: Install the pinned toolchain, dependencies and upstream skills
+
+runs:
+  using: composite
+  steps:
+    # Toolchain caching needs exact versions. Vite+ comes from the workspace catalog.
+    # https://github.com/voidzero-dev/setup-vp#toolchain-cache-github-actions
+    - name: Set up Vite+ and restore the pnpm store
+      uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+      with:
+        node-version: "26.15.0"
+        cache: true
+        cache-toolchain: true
+        cache-save: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+        run-install: false
+
+    # pnpm keeps its lockfile verification log outside the store.
+    # https://pnpm.io/cli/cache-path
+    - name: Locate pnpm metadata
+      id: pnpm
+      shell: bash
+      run: echo "path=$(pnpm cache path)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore pnpm metadata
+      id: metadata
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.pnpm.outputs.path }}
+        key: pnpm-metadata-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
+
+    - name: Install dependencies
+      shell: bash
+      run: vp install --frozen-lockfile
+
+    - name: Cache pnpm metadata
+      if: github.ref == 'refs/heads/main' && steps.metadata.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.pnpm.outputs.path }}
+        key: ${{ steps.metadata.outputs.cache-primary-key }}
+
+    - name: Restore cached upstream skills
+      id: skills
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: upstream/.agents/skills
+        key: skills-${{ hashFiles('upstream/skills-lock.json') }}
+
+    # Frozen installs also verify the hashes of cached copies.
+    # https://github.com/vercel-labs/skills/blob/v1.10.1/docs/commands.md#skills-install
+    - name: Restore and verify upstream skills
+      shell: bash
+      working-directory: upstream
+      run: vp exec skills install --frozen-lockfile
+
+    # Save now: the updater can change both the lock and the copies before job cleanup.
+    - name: Cache verified upstream skills
+      if: github.ref == 'refs/heads/main' && steps.skills.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: upstream/.agents/skills
+        key: ${{ steps.skills.outputs.cache-primary-key }}

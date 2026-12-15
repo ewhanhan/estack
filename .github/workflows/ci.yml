@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        id: setup
+
+      - name: Check formatting, lint and types
+        run: vp check
+
+      # Report independent failures together, but never run against a partial setup.
+      - name: Run unit tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: vp test
+
+      - name: Validate skill metadata
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: vp run check-skills
+
+      - name: Check generated catalogs
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: vp run gen --check
