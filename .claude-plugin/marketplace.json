@@ -94,7 +94,7 @@
         "source": "git-subdir",
         "url": "https://github.com/emilkowalski/skills.git",
         "path": "skills/break-ui",
-        "sha": "8660acef2380863cd8a6f40febd208e4f396d0d2"
+        "sha": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a"
       },
       "strict": false,
       "skills": [
@@ -234,7 +234,7 @@
         "source": "git-subdir",
         "url": "https://github.com/cli/cli.git",
         "path": "skills/gh",
-        "sha": "2006248664a76fafebb5a2914f81fcd4013b0200"
+        "sha": "a4265f10a27d1c1a78acab8f1eb01f8e18bd7839"
       },
       "strict": false,
       "skills": [
@@ -429,7 +429,7 @@
         "source": "git-subdir",
         "url": "https://github.com/rolldown/tsdown.git",
         "path": "skills/tsdown",
-        "sha": "98211ef89db068a4e6384d9c85a3246836876aa0"
+        "sha": "feb38261994e5a610f39b70b4dc0d0309ef89354"
       },
       "strict": false,
       "skills": [

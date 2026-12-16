@@ -36,8 +36,8 @@
       "sourceType": "github"
     },
     "break-ui": {
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
-      "computedHash": "4ce1a737ed6910504c4288d89229c1c55e2d14ee0928fa64f872bace1498a04f",
+      "commit": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
+      "computedHash": "90992bd71726c52f6c5e06291c8784c13e52f048519b82666fe1350b6b233767",
       "skillPath": "skills/break-ui/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github"
@@ -106,8 +106,8 @@
       "sourceType": "github"
     },
     "gh": {
-      "commit": "2006248664a76fafebb5a2914f81fcd4013b0200",
-      "computedHash": "dbf40fc193ee555a84fed0ea2fef29c6adcc55dbbed74cbca2ff28592f5ab004",
+      "commit": "a4265f10a27d1c1a78acab8f1eb01f8e18bd7839",
+      "computedHash": "02b4d64f050428e07fa26e9e2150a4ad4a1aab86852655039e05c1c68f44696b",
       "skillPath": "skills/gh/SKILL.md",
       "source": "cli/cli",
       "sourceType": "github"
@@ -204,8 +204,8 @@
       "sourceType": "github"
     },
     "tsdown": {
-      "commit": "98211ef89db068a4e6384d9c85a3246836876aa0",
-      "computedHash": "2013883eee2159bf5f4be7fe69d82cf3fe7aea4b739e8f2b819fba0742e71213",
+      "commit": "feb38261994e5a610f39b70b4dc0d0309ef89354",
+      "computedHash": "fe5e275b03f6b48a910f1f078aaf31e2211e1ff8f39df85783146ce4a20f9270",
       "skillPath": "skills/tsdown/SKILL.md",
       "source": "rolldown/tsdown",
       "sourceType": "github"
