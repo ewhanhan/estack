@@ -127,9 +127,9 @@
       "sourceType": "github"
     },
     "mermaid": {
-      "commit": "982d9035231312c527197501a882cf6c8f4394cc",
-      "computedHash": "59f30f279fb6c21d60ecc419bd71c713d2e2a6b901a4429f9983bd4cd17fc516",
-      "skillPath": ".claude/skills/mermaid/SKILL.md",
+      "commit": "6299488caab98568a219e0131baccd36f8be664c",
+      "computedHash": "b340261e30b2bf3cc3c063710781810038c6f5875cfff5d0841fedca9efc18b0",
+      "skillPath": "skills/mermaid/SKILL.md",
       "source": "WH-2099/mermaid-skill",
       "sourceType": "github"
     },

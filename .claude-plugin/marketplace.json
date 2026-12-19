@@ -270,12 +270,12 @@
     },
     {
       "name": "mermaid",
-      "description": "Generate Mermaid diagrams from user requirements. From WH-2099/mermaid-skill.",
+      "description": "Generate, debug, validate, and render Mermaid v13 diagrams across 34+ diagram types (flowcharts, sequence, architecture, ER, class, state, Gantt, C4, agentflow, swimlanes, JSON/YAML, tree view, mindmap, charts, and more) with zero-browser SVG and ASCII output. From WH-2099/mermaid-skill.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/WH-2099/mermaid-skill.git",
-        "path": ".claude/skills/mermaid",
-        "sha": "982d9035231312c527197501a882cf6c8f4394cc"
+        "path": "skills/mermaid",
+        "sha": "6299488caab98568a219e0131baccd36f8be664c"
       },
       "strict": false,
       "skills": [
