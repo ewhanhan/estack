@@ -99,8 +99,8 @@
       "sourceType": "github"
     },
     "find-skills": {
-      "commit": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75",
-      "computedHash": "086d3f24dca49df6242c5f2d432acebbea2bb20e0a3078df6f03edd02347698d",
+      "commit": "248fea646fa7fdc2ebee05b7c083550047bc884b",
+      "computedHash": "049631f8f56e3cab50f24a50e0f05aaa2ba8f0181e68e15b4566dad0e5c03883",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github"

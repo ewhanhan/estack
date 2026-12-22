@@ -220,7 +220,7 @@
         "source": "git-subdir",
         "url": "https://github.com/vercel-labs/skills.git",
         "path": "skills/find-skills",
-        "sha": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75"
+        "sha": "248fea646fa7fdc2ebee05b7c083550047bc884b"
       },
       "strict": false,
       "skills": [
