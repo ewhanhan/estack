@@ -1,0 +1,61 @@
+#!/usr/bin/osascript -l JavaScript
+// Usage: copy-for-teams HTML_FILE TEXT_FILE [PASTEBOARD_NAME]
+// Any failure throws, so osascript exits non-zero.
+ObjC.import('AppKit');
+
+// https://developer.apple.com/documentation/foundation/nsstring/init(contentsoffile:encoding:)
+function readNonEmpty(path) {
+  const error = $();
+  const content = $.NSString.stringWithContentsOfFileEncodingError(path, $.NSUTF8StringEncoding, error);
+  if (content.isNil()) {
+    throw new Error(`cannot read ${path}: ${error.localizedDescription.js}`);
+  }
+  if (content.js.trim() === '') {
+    throw new Error(`${path} is empty`);
+  }
+  return content.js;
+}
+
+// setString returns false if another process took over the pasteboard.
+// https://developer.apple.com/documentation/appkit/nspasteboard/setstring(_:fortype:)
+function write(pasteboard, type, value) {
+  if (!pasteboard.setStringForType(value, type)) {
+    throw new Error(`could not write ${type.js}: do not paste, run again`);
+  }
+}
+
+// https://developer.apple.com/documentation/appkit/nspasteboard/string(fortype:)
+function verify(pasteboard, type, value) {
+  if (pasteboard.stringForType(type).js !== value) {
+    throw new Error(`${type.js} read back differently: do not paste, run again`);
+  }
+}
+
+function run(argv) {
+  if (argv.length < 2 || argv.length > 3) {
+    throw new Error('usage: copy-for-teams HTML_FILE TEXT_FILE [PASTEBOARD_NAME]');
+  }
+  const [htmlPath, textPath, name] = argv;
+  // Read both files first, so a bad input leaves the pasteboard untouched.
+  const contents = [
+    [$.NSPasteboardTypeHTML, readNonEmpty(htmlPath)],
+    [$.NSPasteboardTypeString, readNonEmpty(textPath)],
+  ];
+  const pasteboard = name === undefined ? $.NSPasteboard.generalPasteboard : $.NSPasteboard.pasteboardWithName(name);
+
+  // https://developer.apple.com/documentation/appkit/nspasteboard/clearcontents()
+  pasteboard.clearContents;
+  for (const [type, value] of contents) {
+    write(pasteboard, type, value);
+  }
+  // Verify after all writes, so a later write cannot undo an earlier check.
+  for (const [type, value] of contents) {
+    verify(pasteboard, type, value);
+  }
+
+  const html = contents[0][1];
+  return JSON.stringify({
+    types: ObjC.deepUnwrap(pasteboard.types),
+    links: (html.match(/<a\s[^>]*\bhref=/gi) ?? []).length,
+  });
+}

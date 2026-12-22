@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Copy a Markdown message to the clipboard, formatted for pasting into a Microsoft Teams chat.
+
+pandoc converts the Markdown twice through one Lua filter: once to HTML, once to plain text. The HTML is then checked
+for what a Teams paste is known to break. Only when every check passes does copy-for-teams put both versions on the
+pasteboard, so a failed check leaves the clipboard as it was.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
+from html.parser import HTMLParser
+from pathlib import Path
+
+# Microsoft recommends keeping a Teams message within 80 KB, and counts it in UTF-16
+# (https://learn.microsoft.com/microsoftteams/limits-specifications-teams#messaging,
+# https://learn.microsoft.com/microsoftteams/platform/bots/how-to/format-your-bot-messages#message-size-limits).
+# Teams rewrites pasted HTML, so this is an estimate of what it will count, measured on what we paste.
+MAX_UTF16_BYTES = 80_000
+
+# pandoc and the pasteboard write each finish in about a second; a minute means one of them hung.
+STEP_TIMEOUT_SECONDS = 60
+
+TEST_PASTEBOARD = "md-to-teams-test"
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+
+
+class MdToTeamsError(Exception):
+    """A failure the user can act on. Each kind has its own exit code, documented in --help."""
+
+    exit_code = 1
+
+
+class InputError(MdToTeamsError):
+    exit_code = 2
+
+
+class DependencyError(MdToTeamsError):
+    exit_code = 3
+
+
+class ConversionError(MdToTeamsError):
+    exit_code = 4
+
+
+class TeamsCheckError(MdToTeamsError):
+    exit_code = 5
+
+    def __init__(self, problems: list[str]):
+        self.problems = problems
+        listed = "\n".join(f"  - {problem}" for problem in problems)
+        super().__init__(f"{len(problems)} problem(s) Teams would show badly; nothing was copied:\n{listed}")
+
+
+class CopyError(MdToTeamsError):
+    exit_code = 6
+
+
+@dataclass(frozen=True)
+class Tools:
+    pandoc: str
+    copy_for_teams: str
+    lua_filter: Path
+
+
+def main() -> int:
+    args = parse_args()
+    try:
+        markdown = read_markdown(args.file)
+        tools = find_tools()
+        html = convert(markdown, "html", tools)
+        text = convert(markdown, "plain", tools)
+        check_for_teams(html, text)
+        report = write_and_copy(html, text, args, tools)
+    except MdToTeamsError as error:
+        print(f"md-to-teams: {error}", file=sys.stderr)
+        return error.exit_code
+    print(report)
+    return 0
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="md-to-teams",
+        description="Copy a Markdown message to the clipboard, formatted for a Microsoft Teams chat.",
+        epilog=(
+            "exit codes: 2 bad input, 3 missing pandoc, filter or copy-for-teams, 4 pandoc failed, "
+            "5 Teams would show the message badly, 6 the pasteboard write failed. "
+            "The clipboard is left as it was on every failure but 6, which may have cleared it."
+        ),
+    )
+    parser.add_argument("file", help="the Markdown file, or - to read standard input")
+    parser.add_argument(
+        "--test",
+        action="store_true",
+        help=f"copy to the private pasteboard {TEST_PASTEBOARD!r} and leave the clipboard as it is",
+    )
+    parser.add_argument("--out", type=Path, help="also keep the HTML and text in this folder, named after the file")
+    return parser.parse_args()
+
+
+def read_markdown(file: str) -> str:
+    if file == "-":
+        if sys.stdin.isatty():
+            raise InputError("'-' reads standard input, but nothing is piped in")
+        markdown = sys.stdin.read()
+        source = "standard input"
+    else:
+        path = Path(file)
+        try:
+            markdown = path.read_text(encoding="utf-8")
+        except FileNotFoundError as error:
+            raise InputError(f"{path} does not exist") from error
+        except (OSError, UnicodeDecodeError) as error:
+            raise InputError(f"cannot read {path} as UTF-8 text: {error}") from error
+        source = str(path)
+    if not markdown.strip():
+        raise InputError(f"{source} is empty")
+    return markdown
+
+
+def find_tools() -> Tools:
+    pandoc = shutil.which("pandoc")
+    if pandoc is None:
+        raise DependencyError("pandoc is not on PATH: install it with 'brew install pandoc'")
+    scripts = Path(__file__).resolve().parent
+    copy_for_teams, lua_filter = scripts / "copy-for-teams", scripts / "teams-chat.lua"
+    for path in (copy_for_teams, lua_filter):
+        if not path.is_file():
+            raise DependencyError(f"{path.name} is missing: expected {path}")
+    return Tools(pandoc, str(copy_for_teams), lua_filter)
+
+
+def convert(markdown: str, output_format: str, tools: Tools) -> str:
+    command = [
+        tools.pandoc,
+        "--from=gfm",
+        f"--to={output_format}",
+        "--wrap=none",
+        f"--lua-filter={tools.lua_filter}",
+    ]
+    if output_format == "html":
+        # Highlighting numbers each code line with an in-page link, which Teams pastes as a stray link.
+        command.append("--syntax-highlighting=none")
+    return run_step(command, markdown, ConversionError, f"pandoc could not make {output_format}")
+
+
+def run_step(command: list[str], stdin: str | None, error_type: type[MdToTeamsError], failure: str) -> str:
+    try:
+        completed = subprocess.run(
+            command,
+            input=stdin,
+            capture_output=True,
+            text=True,
+            timeout=STEP_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise error_type(f"{failure}: no answer after {STEP_TIMEOUT_SECONDS} seconds") from error
+    except OSError as error:
+        raise error_type(f"{failure}: cannot run {command[0]}: {error}") from error
+    if completed.returncode != 0:
+        detail = completed.stderr.strip() or f"exit code {completed.returncode}, no error message"
+        raise error_type(f"{failure}:\n{detail}")
+    return completed.stdout
+
+
+class _TeamsHtmlChecker(HTMLParser):
+    """Collects every construct a Teams paste is known to break, so one run reports them all."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.problems: list[str] = []
+        self.open_tags: list[str] = []
+        self.cells_in_row = 0
+        self.widest_row = 0
+        self.snippet_for: str | None = None
+        self.snippet = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        line = self.getpos()[0]
+        if tag in HEADING_TAGS:
+            self._start_snippet(
+                f"<{tag}> at HTML line {line}: Teams pastes headings at body size. "
+                "Write a Markdown heading, which the filter turns into a bold line"
+            )
+        if tag == "pre" and "li" in self.open_tags:
+            self._start_snippet(
+                f"code block inside a list item at HTML line {line}: Teams moves it to the end "
+                "of the message. Put the code after the list"
+            )
+        if tag == "a":
+            href = dict(attrs).get("href") or ""
+            if href.startswith("#"):
+                self.problems.append(f"in-page link {href!r} at HTML line {line}: Teams has no page to jump to")
+        if tag == "tr":
+            self.cells_in_row = 0
+        if tag in {"td", "th"}:
+            self.cells_in_row += 1
+            self.widest_row = max(self.widest_row, self.cells_in_row)
+        if tag not in VOID_TAGS:
+            self.open_tags.append(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.open_tags:
+            while self.open_tags.pop() != tag:
+                pass
+        if tag == "table" and self.widest_row > 2:
+            self.problems.append(
+                f"table of {self.widest_row} columns ending at HTML line {self.getpos()[0]}: "
+                "Teams squeezes it. Use 2 columns, or a Markdown table the filter turns into a list"
+            )
+            self.widest_row = 0
+        if self.snippet_for is not None and tag in HEADING_TAGS | {"pre"}:
+            self._finish_snippet()
+
+    def handle_data(self, data: str) -> None:
+        if self.snippet_for is not None:
+            self.snippet += data
+
+    def close(self) -> None:
+        super().close()
+        if self.snippet_for is not None:
+            self._finish_snippet()
+
+    def _start_snippet(self, problem: str) -> None:
+        if self.snippet_for is not None:
+            self._finish_snippet()
+        self.snippet_for, self.snippet = problem, ""
+
+    def _finish_snippet(self) -> None:
+        text = " ".join(self.snippet.split())
+        shown = text if len(text) <= 60 else text[:57] + "..."
+        self.problems.append(f"{self.snippet_for} ({shown!r})")
+        self.snippet_for, self.snippet = None, ""
+
+
+def check_for_teams(html: str, text: str) -> None:
+    checker = _TeamsHtmlChecker()
+    checker.feed(html)
+    checker.close()
+    problems = checker.problems
+    if not text.strip():
+        # pandoc's plain writer drops raw HTML, so a message written only in HTML has no text version.
+        problems.append("the plain-text version is empty: write the message in Markdown, not raw HTML")
+    size = len(html.encode("utf-16-le"))
+    if size > MAX_UTF16_BYTES:
+        problems.append(
+            f"the HTML is {size:,} bytes as Teams counts it (UTF-16), over the {MAX_UTF16_BYTES:,} "
+            "Microsoft recommends: split the message"
+        )
+    if problems:
+        raise TeamsCheckError(problems)
+
+
+def write_and_copy(html: str, text: str, args: argparse.Namespace, tools: Tools) -> str:
+    stem = "message" if args.file == "-" else Path(args.file).stem
+    with tempfile.TemporaryDirectory(prefix="md-to-teams-") as scratch:
+        folder = Path(scratch)
+        if args.out is not None:
+            try:
+                args.out.mkdir(parents=True, exist_ok=True)
+            except OSError as error:
+                raise InputError(f"cannot use {args.out} for --out: {error}") from error
+            folder = args.out
+        html_path, text_path = folder / f"{stem}.html", folder / f"{stem}.txt"
+        try:
+            html_path.write_text(html, encoding="utf-8")
+            text_path.write_text(text, encoding="utf-8")
+        except OSError as error:
+            raise InputError(f"cannot write the converted files to {folder}: {error}") from error
+        command = [tools.copy_for_teams, str(html_path), str(text_path)]
+        if args.test:
+            command.append(TEST_PASTEBOARD)
+        answer = run_step(command, None, CopyError, "copy-for-teams could not write the pasteboard")
+    try:
+        links = json.loads(answer)["links"]
+    except (json.JSONDecodeError, KeyError, TypeError) as error:
+        raise CopyError(f"copy-for-teams wrote the pasteboard but answered unexpectedly: {answer.strip()!r}") from error
+    where = f"the private pasteboard {TEST_PASTEBOARD!r}; your clipboard is unchanged" if args.test else "the clipboard"
+    kept = f" Kept {html_path.name} and {text_path.name} in {args.out}." if args.out is not None else ""
+    return (
+        f"Copied to {where}: {links} link(s), {len(html.encode('utf-16-le')) // 1000} KB as Teams counts it, "
+        f"all checks passed.{kept}"
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())
