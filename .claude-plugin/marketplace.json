@@ -493,6 +493,20 @@
       ]
     },
     {
+      "name": "vercel-react-view-transitions",
+      "description": "Guide for implementing smooth, native-feeling animations using React's View Transition API (`<ViewTransition>` component, `addTransitionType`, and CSS view transition pseudo-elements). From vercel-labs/agent-skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/vercel-labs/agent-skills.git",
+        "path": "skills/react-view-transitions",
+        "sha": "18e8440f8e9eebe072fe1617bf19af957e942a97"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
       "name": "vite",
       "description": "Vite build tool configuration, plugin API, SSR, and Vite 8 Rolldown migration. From antfu/skills.",
       "source": {

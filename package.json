@@ -188,6 +188,12 @@
       ]
     },
     {
+      "source": "vercel-labs/agent-skills#18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "skills": [
+        "vercel-react-view-transitions"
+      ]
+    },
+    {
       "source": "vercel-labs/skills#248fea646fa7fdc2ebee05b7c083550047bc884b",
       "skills": [
         "find-skills"
