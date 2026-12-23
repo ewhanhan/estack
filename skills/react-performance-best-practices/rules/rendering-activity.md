@@ -23,4 +23,6 @@ function Dropdown({ isOpen }: Props) {
 }
 ```
 
-Avoids expensive re-renders and state loss.
+Avoids remounting and state loss. Hidden children still re-render on prop changes at lower priority, and their Effects are cleaned up.
+
+Reference: [Activity](https://react.dev/reference/react/Activity)

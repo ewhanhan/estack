@@ -64,3 +64,25 @@ export default function RootLayout({ children }) {
 ```
 
 The mounted check keeps the library out of the server render and the initial client bundle; it downloads only after hydration completes.
+
+**Alternative (React 19.3+, no mounted state):**
+
+```tsx
+import { use } from 'react'
+import { browser } from 'react-dom'
+
+function BrowserAnalytics() {
+  use(browser())
+  return <Analytics />
+}
+
+export function DeferredAnalytics() {
+  return (
+    <Suspense fallback={null}>
+      <BrowserAnalytics />
+    </Suspense>
+  )
+}
+```
+
+Reference: [browser documentation](https://react.dev/reference/react-dom/browser)

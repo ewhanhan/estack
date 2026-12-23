@@ -52,4 +52,6 @@ function useWindowEvent(event: string, handler: (e) => void) {
 }
 ```
 
-`useEffectEvent` provides a cleaner API for the same pattern: it creates a stable function reference that always calls the latest version of the handler.
+`useEffectEvent` provides a cleaner API for the same pattern: it always calls the latest version of the handler. Its identity is not stable, so don't add it to dependency arrays.
+
+Reference: [useEffectEvent](https://react.dev/reference/react/useEffectEvent)

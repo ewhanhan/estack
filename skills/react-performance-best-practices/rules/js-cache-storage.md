@@ -46,7 +46,10 @@ let cookieCache: Record<string, string> | null = null
 function getCookie(name: string) {
   if (!cookieCache) {
     cookieCache = Object.fromEntries(
-      document.cookie.split('; ').map(c => c.split('='))
+      document.cookie.split('; ').map(c => {
+        const i = c.indexOf('=') // Values can contain '='
+        return [c.slice(0, i), c.slice(i + 1)]
+      })
     )
   }
   return cookieCache[name]
@@ -60,11 +63,15 @@ If storage can change externally (another tab, server-set cookies), invalidate c
 ```typescript
 window.addEventListener('storage', (e) => {
   if (e.key) storageCache.delete(e.key)
+  else storageCache.clear() // localStorage.clear() sends a null key
 })
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     storageCache.clear()
+    cookieCache = null
   }
 })
 ```
+
+Set `cookieCache = null` after writing `document.cookie`.

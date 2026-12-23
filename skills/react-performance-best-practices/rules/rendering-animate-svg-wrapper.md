@@ -1,15 +1,15 @@
 ---
 title: Animate SVG Wrapper Instead of SVG Element
 impact: LOW
-impactDescription: enables hardware acceleration
+impactDescription: enables hardware acceleration in browsers that don't accelerate SVG animations
 tags: rendering, svg, css, animation, performance
 ---
 
 ## Animate SVG Wrapper Instead of SVG Element
 
-Many browsers don't have hardware acceleration for CSS3 animations on SVG elements. Wrap SVG in a `<div>` and animate the wrapper instead.
+Some browsers don't have hardware acceleration for CSS animations on SVG elements (Chromium 89+ and Firefox do). Wrap SVG in a `<div>` and animate the wrapper instead.
 
-**Incorrect (animating SVG directly - no hardware acceleration):**
+**Incorrect (animating SVG directly - no hardware acceleration in some browsers):**
 
 ```tsx
 function LoadingSpinner() {
@@ -31,7 +31,7 @@ function LoadingSpinner() {
 ```tsx
 function LoadingSpinner() {
   return (
-    <div className="animate-spin">
+    <div className="inline-block animate-spin">
       <svg 
         width="24" 
         height="24" 
@@ -44,4 +44,6 @@ function LoadingSpinner() {
 }
 ```
 
-This applies to all CSS transforms and transitions (`transform`, `opacity`, `translate`, `scale`, `rotate`). The wrapper div allows browsers to use GPU acceleration for smoother animations.
+This applies to `transform`, `opacity`, `translate`, `scale`, and `rotate`. Keep the wrapper `inline-block` so it rotates around the icon's center.
+
+Reference: [Hardware-accelerated animations](https://developer.chrome.com/blog/hardware-accelerated-animations)

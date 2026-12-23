@@ -61,4 +61,19 @@ getUser(params)  // Query runs
 getUser(params)  // Cache hit (same reference)
 ```
 
-Reference: [React.cache documentation](https://react.dev/reference/react/cache)
+**Cancel in-flight work (React 19.2+, Server Components):**
+
+```typescript
+import { cache, cacheSignal } from 'react'
+
+const getProduct = cache(async (id: string) => {
+  const res = await fetch(`https://api.example.com/products/${id}`, {
+    signal: cacheSignal()
+  })
+  return res.json()
+})
+```
+
+`cacheSignal()` aborts when rendering finishes or fails.
+
+Reference: [React.cache documentation](https://react.dev/reference/react/cache), [cacheSignal documentation](https://react.dev/reference/react/cacheSignal)

@@ -21,6 +21,14 @@ Reference these guidelines when:
 - Refactoring existing React code
 - Optimizing bundle size or load times
 
+## Measure First
+
+When fixing a slowdown, profile before choosing a rule:
+
+- Record a trace with [React Performance tracks](https://react.dev/reference/dev-tools/react-performance-tracks)
+- Pick the category that matches the cause
+- Record again to confirm the improvement
+
 ## Rule Categories by Priority
 
 | Priority | Category                  | Impact      | Prefix       |
@@ -71,18 +79,20 @@ Reference these guidelines when:
 - `client-swr-dedup` - Use SWR for automatic request deduplication
 - `client-event-listeners` - Deduplicate global event listeners
 - `client-passive-event-listeners` - Use passive listeners for scroll
+- `client-revoke-blob-urls` - Revoke one-off Blob URLs after downloads
 - `client-localstorage-schema` - Version and minimize localStorage data
 
 ### 5. Re-render Optimization (MEDIUM)
 
 - `rerender-defer-reads` - Don't subscribe to state only used in callbacks
 - `rerender-memo` - Extract expensive work into memoized components
-- `rerender-memo-with-default-value` - Hoist default non-primitive props
+- `rerender-memo-with-default-value` - Hoist default non-primitive parameter values
 - `rerender-dependencies` - Use primitive dependencies in effects
 - `rerender-derived-state` - Subscribe to derived booleans, not raw values
 - `rerender-derived-state-no-effect` - Derive state during render, not effects
 - `rerender-functional-setstate` - Use functional setState for stable callbacks
 - `rerender-lazy-state-init` - Pass function to useState for expensive values
+- `rerender-lower-context-providers` - Put context providers below lazy UI boundaries when only inactive content needs them
 - `rerender-simple-expression-in-memo` - Avoid memo for simple primitives
 - `rerender-split-combined-hooks` - Split hooks with independent dependencies
 - `rerender-move-effect-to-event` - Put interaction logic in event handlers
@@ -107,7 +117,7 @@ Reference these guidelines when:
 
 ### 7. JavaScript Performance (LOW-MEDIUM)
 
-- `js-batch-dom-css` - Group CSS changes via classes or cssText
+- `js-batch-dom-css` - Avoid interleaving style writes with layout reads
 - `js-index-maps` - Build Map for repeated lookups
 - `js-cache-property-access` - Cache object properties in loops
 - `js-cache-function-results` - Cache function results in module-level Map
@@ -116,6 +126,7 @@ Reference these guidelines when:
 - `js-length-check-first` - Check array length before expensive comparison
 - `js-early-exit` - Return early from functions
 - `js-hoist-regexp` - Hoist RegExp creation outside loops
+- `js-hoist-intl` - Hoist Intl formatters to module scope
 - `js-min-max-loop` - Use loop for min/max instead of sort
 - `js-set-map-lookups` - Use Set/Map for O(1) lookups
 - `js-tosorted-immutable` - Use toSorted() for immutability
@@ -127,7 +138,7 @@ Reference these guidelines when:
 - `advanced-effect-event-deps` - Don't put `useEffectEvent` results in effect deps
 - `advanced-event-handler-refs` - Store event handlers in refs
 - `advanced-init-once` - Initialize app once per app load
-- `advanced-use-latest` - useLatest for stable callback refs
+- `advanced-use-latest` - useEffectEvent for latest-value callbacks
 
 ## How to Use
 

@@ -38,20 +38,29 @@ function SearchResults() {
 **Correct (useTransition with built-in pending state):**
 
 ```tsx
-import { useTransition, useState } from 'react'
+import { useRef, useState, useTransition } from 'react'
 
 function SearchResults() {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [isPending, startTransition] = useTransition()
+  const controllerRef = useRef<AbortController | null>(null)
 
   const handleSearch = (value: string) => {
     setQuery(value) // Update input immediately
-    
+
+    controllerRef.current?.abort()
+    const controller = new AbortController()
+    controllerRef.current = controller
+
     startTransition(async () => {
-      // Fetch and update results
-      const data = await fetchResults(value)
-      setResults(data)
+      try {
+        const data = await fetchResults(value, controller.signal)
+        // Updates after `await` need their own startTransition
+        startTransition(() => setResults(data))
+      } catch (error) {
+        if (!controller.signal.aborted) throw error
+      }
     })
   }
 
@@ -68,8 +77,8 @@ function SearchResults() {
 **Benefits:**
 
 - **Automatic pending state**: No need to manually manage `setIsLoading(true/false)`
-- **Error resilience**: Pending state correctly resets even if the transition throws
 - **Better responsiveness**: Keeps the UI responsive during updates
-- **Interrupt handling**: New transitions automatically cancel pending ones
+
+Transitions don't cancel or order requests. Abort the previous one, or stale results can win. Errors go to the nearest error boundary.
 
 Reference: [useTransition](https://react.dev/reference/react/useTransition)

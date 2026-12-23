@@ -1,7 +1,7 @@
 ---
 title: Dynamic Imports for Heavy Components
 impact: CRITICAL
-impactDescription: directly affects TTI and LCP
+impactDescription: directly affects LCP and INP
 tags: bundle, dynamic-import, code-splitting, react-lazy
 ---
 
@@ -38,6 +38,18 @@ function CodePanel({ code }: { code: string }) {
 }
 ```
 
-If the component must never render on the server (it touches `window` at import time), gate it behind a mounted check so the lazy import only runs on the client.
+**Browser-only components (React 19.3+):**
 
-Reference: [React.lazy documentation](https://react.dev/reference/react/lazy)
+```tsx
+import { use } from 'react'
+import { browser } from 'react-dom'
+
+function BrowserOnlyEditor({ code }: { code: string }) {
+  use(browser()) // Server renders the Suspense fallback instead
+  return <MonacoEditor value={code} />
+}
+```
+
+Use this inside the `<Suspense>` boundary when the component touches `window` at import time. On earlier versions, use a mounted check.
+
+Reference: [React.lazy documentation](https://react.dev/reference/react/lazy), [browser documentation](https://react.dev/reference/react-dom/browser)

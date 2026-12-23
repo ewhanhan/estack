@@ -9,7 +9,7 @@ tags: server, io, performance, route-handlers, og-image
 
 **Impact: HIGH (avoids repeated file/network I/O per request)**
 
-When loading static assets (fonts, logos, images, config files) in route handlers or server functions, hoist the I/O operation to module level. Module-level code runs once when the module is first imported, not on every request. This eliminates redundant file system reads or network fetches that would otherwise run on every invocation.
+When loading static assets (fonts, logos, images, config files) in route handlers or server functions, hoist the I/O operation to module level. Cache the promise in a module-level variable so the I/O runs once, not on every request. This eliminates redundant file system reads or network fetches that would otherwise run on every invocation.
 
 **Incorrect (reads config on every call):**
 
@@ -26,25 +26,37 @@ export async function processRequest(data: Data) {
 }
 ```
 
-**Correct (hoists config and template to module level):**
+**Correct (caches config and template at module level):**
 
 ```typescript
 import fs from 'node:fs/promises'
 
-const configPromise = fs
-  .readFile('./config.json', 'utf-8')
-  .then(JSON.parse)
-const templatePromise = fs.readFile('./template.html', 'utf-8')
+async function readAssets() {
+  const [config, template] = await Promise.all([
+    fs.readFile('./config.json', 'utf-8'),
+    fs.readFile('./template.html', 'utf-8')
+  ])
+  return { config: JSON.parse(config), template }
+}
+
+let assetsPromise: ReturnType<typeof readAssets> | undefined
+
+function loadAssets() {
+  assetsPromise ??= readAssets().catch(error => {
+    assetsPromise = undefined
+    throw error
+  })
+  return assetsPromise
+}
 
 export async function processRequest(data: Data) {
-  const [config, template] = await Promise.all([
-    configPromise,
-    templatePromise,
-  ])
+  const { config, template } = await loadAssets()
 
   return render(template, data, config)
 }
 ```
+
+Clear the cache on failure so the next request retries. A read started at import time crashes Node if it rejects before anything awaits it.
 
 When to use this pattern:
 
@@ -61,4 +73,4 @@ When not to use this pattern:
 - Large files that would consume too much memory if kept loaded
 - Sensitive data that shouldn't persist in memory
 
-In traditional serverless, each cold start re-executes module-level code, but subsequent warm invocations reuse the loaded assets until the instance is recycled.
+In traditional serverless, each cold start loads the assets again, but subsequent warm invocations reuse the loaded assets until the instance is recycled.
