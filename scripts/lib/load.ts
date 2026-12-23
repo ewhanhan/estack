@@ -156,7 +156,7 @@ const ownSkillFile = (folder: string) =>
       ({ metadata, license }) =>
         metadata["source"]?.toLowerCase().startsWith("adapted from ") !== true ||
         license !== undefined,
-      { path: ["license"], message: "a skill adapted from someone else's text needs its license" },
+      { path: ["license"], error: "a skill adapted from someone else's text needs its license" },
     )
     .transform(({ name, description }) => ({ name, description }));
 
