@@ -46,6 +46,10 @@ Read [choosing the state structure](references/choosing-the-state-structure.md) 
 - State holds something derivable from props or other state
 - Deeply nested objects make immutable updates painful
 
+## Falling back to a prop until the user chooses
+
+When a prop or server value supplies the default and the user can override it, store only the user's choice. Start with `undefined` and derive the shown value: `const theme = chosenTheme ?? user.theme`. Copying the default into `useState(user.theme)` ignores later updates to it. If `null` is a valid choice, compare with `undefined` instead of using `??`.
+
 ## Sharing state between components ("lift state up")
 
 To coordinate two components, remove their local state, hold it in their closest common parent, and pass it down via props. This is the most common cross-component refactor in React, and the basis of the controlled/uncontrolled distinction in component APIs.
