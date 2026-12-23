@@ -146,7 +146,9 @@ jobs:
           branch: automation/update-upstream
           base: main
           title: "chore(upstream): refresh skill pins"
-          commit-message: "chore(upstream): refresh skill pins"
+          # The update job already ran these checks, and CI fails when the PR merges as it starts.
+          # https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs
+          commit-message: "chore(upstream): refresh skill pins [skip ci]"
           body-path: ${{ runner.temp }}/update/changes.md
 
       - *check-main
@@ -159,4 +161,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ steps.pr.outputs.pull-request-number }}
           HEAD_SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
-        run: gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
+        run: |
+          gh pr merge "$PR" --squash \
+            --subject "chore(upstream): refresh skill pins" \
+            --match-head-commit "$HEAD_SHA"
