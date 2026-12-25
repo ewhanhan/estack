@@ -50,8 +50,8 @@
       "sourceType": "github"
     },
     "chrome-devtools-cli": {
-      "commit": "9d8807965bf75af31355836283684672de97c3c8",
-      "computedHash": "a94667a81f62e5be7c9c7caabbf7dc9f6425f504f0b2aed62912631b8da3bd27",
+      "commit": "2b6ac5072dec6da8b4812b135739c0e103f09f6f",
+      "computedHash": "f88a59a76cfe200e935aa17e7181397f2bcb03a46f0dd2e2a76e77ce9c27cc55",
       "skillPath": "skills/chrome-devtools-cli/SKILL.md",
       "source": "ChromeDevTools/chrome-devtools-mcp",
       "sourceType": "github"

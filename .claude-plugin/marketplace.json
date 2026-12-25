@@ -122,7 +122,7 @@
         "source": "git-subdir",
         "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp.git",
         "path": "skills/chrome-devtools-cli",
-        "sha": "9d8807965bf75af31355836283684672de97c3c8"
+        "sha": "2b6ac5072dec6da8b4812b135739c0e103f09f6f"
       },
       "strict": false,
       "skills": [
