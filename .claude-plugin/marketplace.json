@@ -429,7 +429,7 @@
         "source": "git-subdir",
         "url": "https://github.com/rolldown/tsdown.git",
         "path": "skills/tsdown",
-        "sha": "12ff481ad79deeaa54acff8f218f7c04801bab07"
+        "sha": "9e09997c9cc6d778160f33eb48bd4ce9681476fe"
       },
       "strict": false,
       "skills": [
