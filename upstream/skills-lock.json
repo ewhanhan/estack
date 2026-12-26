@@ -204,8 +204,8 @@
       "sourceType": "github"
     },
     "tsdown": {
-      "commit": "12ff481ad79deeaa54acff8f218f7c04801bab07",
-      "computedHash": "c28467f1868b80a117fe4c12af32099ac8e4e0f5ff164fc07e25c12145500826",
+      "commit": "9e09997c9cc6d778160f33eb48bd4ce9681476fe",
+      "computedHash": "bf176b6bc9f7351926a414aa8bf5079b272a31793c738951349138932b869c4c",
       "skillPath": "skills/tsdown/SKILL.md",
       "source": "rolldown/tsdown",
       "sourceType": "github"
