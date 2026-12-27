@@ -367,6 +367,20 @@
       ]
     },
     {
+      "name": "refactoring-ui",
+      "description": "Load before you restyle, build or review a web screen, fix its layout, spacing, contrast or clutter, choose or repair its colors, or add dark mode, even with all the facts given. From wondelai/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wondelai/skills.git",
+        "path": "refactoring-ui",
+        "sha": "5702729f134fbaeb290d59ef438f561826affcb1"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
       "name": "source-driven-development",
       "description": "Grounds every implementation decision in official documentation. From addyosmani/agent-skills.",
       "source": {
@@ -388,6 +402,34 @@
         "url": "https://github.com/DeckardGer/tanstack-agent-skills.git",
         "path": "skills/tanstack-query",
         "sha": "b2fc14c974b2ca09b38de09c28237f240175205b"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "terminal-diagrams",
+      "description": "Renders ASCII/Unicode/ANSI diagrams. From trancee/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/trancee/skills.git",
+        "path": "terminal-diagrams",
+        "sha": "bda32912855f228f9d35d2dfdd67e87aa21e40e1"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "test-authoring",
+      "description": "ALWAYS USE before writing, adding, generating, fixing, modernizing, or scaffolding tests — or finding untested source files — in ANY language (.NET/MSTest/xUnit/NUnit, Python/pytest, JS/TS/Jest/Vitest, Go, Java, Rust, Ruby, Kotlin, Swift, PowerShell, C++): C#/.NET bug fixes or feature changes needing durable repository tests instead of curl or scratch checks; new or repaired unit test suites; MSTest assertions, expected/actual labels, lifecycle, DynamicData, or MSTESTxxxx; creating, registering, or repairing .NET test-project wiring (csproj/sln/slnx/slnf, ProjectReference); static source-to-test pairing (Roslyn/tree-sitter). From dotnet/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/dotnet/skills.git",
+        "path": "plugins/dotnet-test/skills/test-authoring",
+        "sha": "33c0c744b09ba5c8c0f73b0ec12cbedbc8806412"
       },
       "strict": false,
       "skills": [
@@ -486,6 +528,20 @@
         "url": "https://github.com/astral-sh/agent-plugins.git",
         "path": "plugins/astral/skills/uv",
         "sha": "5909ea5a409ca1c5cd089c5129fcd0c3467cf67f"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "ux-heuristics",
+      "description": "Load before you audit an interface for usability, rank its problems, fix confusing navigation or forms, or check if a flow tricks people, even when the user supplies all the facts. From wondelai/skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wondelai/skills.git",
+        "path": "ux-heuristics",
+        "sha": "5702729f134fbaeb290d59ef438f561826affcb1"
       },
       "strict": false,
       "skills": [

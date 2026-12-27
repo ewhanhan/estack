@@ -115,6 +115,12 @@
       ]
     },
     {
+      "source": "dotnet/skills#33c0c744b09ba5c8c0f73b0ec12cbedbc8806412",
+      "skills": [
+        "test-authoring"
+      ]
+    },
+    {
       "source": "dotnet/skills#f7fc000c6c37424a5bcf2397a71f17b5fa9c8318",
       "skills": [
         "test-evidence"
@@ -188,6 +194,12 @@
       ]
     },
     {
+      "source": "trancee/skills#bda32912855f228f9d35d2dfdd67e87aa21e40e1",
+      "skills": [
+        "terminal-diagrams"
+      ]
+    },
+    {
       "source": "vercel-labs/agent-skills#18e8440f8e9eebe072fe1617bf19af957e942a97",
       "skills": [
         "vercel-react-view-transitions"
@@ -215,6 +227,13 @@
       "source": "WH-2099/mermaid-skill#6299488caab98568a219e0131baccd36f8be664c",
       "skills": [
         "mermaid"
+      ]
+    },
+    {
+      "source": "wondelai/skills#5702729f134fbaeb290d59ef438f561826affcb1",
+      "skills": [
+        "refactoring-ui",
+        "ux-heuristics"
       ]
     },
     {

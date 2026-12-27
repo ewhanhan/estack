@@ -175,6 +175,13 @@
       "source": "pproenca/dot-skills",
       "sourceType": "github"
     },
+    "refactoring-ui": {
+      "commit": "5702729f134fbaeb290d59ef438f561826affcb1",
+      "computedHash": "19dc69d87a9f1db3533254557ce97d8fd543dfa0688e2eb2214b8017e12419bc",
+      "skillPath": "refactoring-ui/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
     "source-driven-development": {
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "7ea94f5b906ddc3d02ee198fe73aa255b1b15cc2c5af3cc85147d4f2e86a0781",
@@ -187,6 +194,20 @@
       "computedHash": "7e22c25af6f7dd31ab76fb5b1415afe9f49caf613581c04ed04e0e8591ea704a",
       "skillPath": "skills/tanstack-query/SKILL.md",
       "source": "DeckardGer/tanstack-agent-skills",
+      "sourceType": "github"
+    },
+    "terminal-diagrams": {
+      "commit": "bda32912855f228f9d35d2dfdd67e87aa21e40e1",
+      "computedHash": "a84cb741dffe73142f87181677878896b89634b6ea527af6876d581b0d9dea24",
+      "skillPath": "terminal-diagrams/SKILL.md",
+      "source": "trancee/skills",
+      "sourceType": "github"
+    },
+    "test-authoring": {
+      "commit": "33c0c744b09ba5c8c0f73b0ec12cbedbc8806412",
+      "computedHash": "e8c34b5f74f07d079f2962fee43dcdde772ad3427a62330ff2306389001e1ff3",
+      "skillPath": "plugins/dotnet-test/skills/test-authoring/SKILL.md",
+      "source": "dotnet/skills",
       "sourceType": "github"
     },
     "test-evidence": {
@@ -236,6 +257,13 @@
       "computedHash": "dc731173401706ae12ce2e71d1b4b088149af9f0c5b7023301e11f0a16474380",
       "skillPath": "plugins/astral/skills/uv/SKILL.md",
       "source": "astral-sh/agent-plugins",
+      "sourceType": "github"
+    },
+    "ux-heuristics": {
+      "commit": "5702729f134fbaeb290d59ef438f561826affcb1",
+      "computedHash": "f70740fbe695f711633cca7cf4d2a7aa39c5e6258e52ae27a940aba289b2f719",
+      "skillPath": "ux-heuristics/SKILL.md",
+      "source": "wondelai/skills",
       "sourceType": "github"
     },
     "vercel-react-view-transitions": {
