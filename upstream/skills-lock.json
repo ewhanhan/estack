@@ -36,8 +36,8 @@
       "sourceType": "github"
     },
     "break-ui": {
-      "commit": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
-      "computedHash": "90992bd71726c52f6c5e06291c8784c13e52f048519b82666fe1350b6b233767",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "0c935c5466050f33881d3ee5fcd1a4f17d13372995d3c1171817066a770c8e72",
       "skillPath": "skills/break-ui/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github"

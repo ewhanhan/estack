@@ -94,7 +94,7 @@
         "source": "git-subdir",
         "url": "https://github.com/emilkowalski/skills.git",
         "path": "skills/break-ui",
-        "sha": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a"
+        "sha": "3ee2f065beba5b627beba0217d79d17b9c2a8423"
       },
       "strict": false,
       "skills": [
