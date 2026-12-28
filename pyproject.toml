@@ -58,12 +58,11 @@ select = ["ALL"]
 ignore = [
   "missing-trailing-comma", # COM812, conflicts with the formatter.
 
-  # These do not fit scripts that run git and reply on stdout.
+  # These do not fit scripts that run other programs.
   "missing-copyright-notice", # CPY001
   "suspicious-subprocess-import", # S404
   "subprocess-without-shell-equals-true", # S603
   "start-process-with-partial-path", # S607
-  "print", # T201
 ]
 
 [tool.ruff.lint.per-file-ignores]

@@ -125,9 +125,9 @@ def main() -> int:
     try:
         report = convert_and_copy(args)
     except MdToTeamsError as error:
-        print(f"md-to-teams: {error}", file=sys.stderr)
+        print(f"md-to-teams: {error}", file=sys.stderr)  # ruff: ignore[print]
         return error.exit_code
-    print(report)
+    print(report)  # ruff: ignore[print]
     return 0
 
 

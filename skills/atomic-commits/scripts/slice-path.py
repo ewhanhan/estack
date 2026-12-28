@@ -2896,7 +2896,7 @@ def run_plan(
 
 def say(message: str) -> None:
     """Prints a message for the user on standard error."""
-    print(message, file=sys.stderr)
+    print(message, file=sys.stderr)  # ruff: ignore[print]
 
 
 def emit(text: str) -> None:
