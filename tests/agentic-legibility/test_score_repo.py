@@ -1,19 +1,19 @@
 """Behaviour of `score_repo.py` through its command line.
 
-Run from this folder: `uv run --python 3.12 --with pytest --with 'pydantic>=2.14.4' pytest -q test_score_repo.py`.
+Run with `uv run --locked pytest tests/agentic-legibility`.
 """
 
 import json
 import os
+import subprocess
 import sys
-from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
 import pytest
 
-import score_repo
-
+ROOT = Path(__file__).parents[2]
+SCRIPT = ROOT / "skills/agentic-legibility/scripts/score_repo.py"
 DOCUMENTED_TEXT_LIMIT = 250_000
 STRUCTURED_RECORD = (
     "# ADR\n\n## Context\n\nWhy.\n\n## Decision\n\nWhat.\n\nStatus: accepted\n"
@@ -21,22 +21,22 @@ STRUCTURED_RECORD = (
 
 
 class CliResult(NamedTuple):
+    """What a successful run printed."""
+
     out: str
     err: str
 
 
-type Cli = Callable[..., CliResult]
-
-
-@pytest.fixture
-def cli(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> Cli:
-    def run(*argv: str) -> CliResult:
-        monkeypatch.setattr(sys, "argv", ["score_repo.py", *argv])
-        assert score_repo.main() == 0
-        captured = capsys.readouterr()
-        return CliResult(captured.out, captured.err)
-
-    return run
+def cli(*args: str) -> CliResult:
+    """Return what a run of the script printed; it must succeed."""
+    done = subprocess.run(
+        [sys.executable, SCRIPT, *args],
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    return CliResult(done.stdout, done.stderr)
 
 
 def put(root: Path, relpath: str, text: str = "x\n") -> Path:
@@ -54,7 +54,7 @@ def put(root: Path, relpath: str, text: str = "x\n") -> Path:
     ],
 )
 def test_structured_docs_counts_relative_links_in_every_docs_page(
-    tmp_path: Path, cli: Cli, setup_page: str, expected_score: int
+    tmp_path: Path, setup_page: str, expected_score: int
 ) -> None:
     put(tmp_path, "docs/README.md", "# Docs\n")
     put(tmp_path, "docs/setup.md", setup_page)
@@ -69,7 +69,7 @@ def test_structured_docs_counts_relative_links_in_every_docs_page(
     "config", [".pre-commit-config.yaml", ".pre-commit-config.yml"]
 )
 def test_lint_evidence_names_the_pre_commit_config_that_exists(
-    tmp_path: Path, cli: Cli, config: str
+    tmp_path: Path, config: str
 ) -> None:
     put(tmp_path, "ruff.toml")
     put(tmp_path, config)
@@ -77,14 +77,17 @@ def test_lint_evidence_names_the_pre_commit_config_that_exists(
     report = json.loads(cli(str(tmp_path), "--metric", "lint_format_gates").out)
 
     evidence = report["metrics"]["lint_format_gates"]["evidence"]
-    assert [item for item in evidence if item.startswith(".pre-commit")] == [config]
+    assert [item for item in evidence if item.startswith(".pre-commit")] == [
+        config
+    ]
 
 
 @pytest.mark.parametrize(
-    ("late_records", "expected_score"), [(STRUCTURED_RECORD, 3), ("Notes.\n", 2)]
+    ("late_records", "expected_score"),
+    [(STRUCTURED_RECORD, 3), ("Notes.\n", 2)],
 )
 def test_decision_records_reads_every_record(
-    tmp_path: Path, cli: Cli, late_records: str, expected_score: int
+    tmp_path: Path, late_records: str, expected_score: int
 ) -> None:
     for number in range(1, 11):
         put(tmp_path, f"docs/adr/{number:04d}-early.md", "Notes.\n")
@@ -100,11 +103,14 @@ def test_decision_records_reads_every_record(
     ("size", "unread"),
     [
         (DOCUMENTED_TEXT_LIMIT, []),
-        (DOCUMENTED_TEXT_LIMIT + 1, [{"path": "README.md", "reason": "too_large"}]),
+        (
+            DOCUMENTED_TEXT_LIMIT + 1,
+            [{"path": "README.md", "reason": "too_large"}],
+        ),
     ],
 )
 def test_files_over_the_text_limit_are_reported_unread(
-    tmp_path: Path, cli: Cli, size: int, unread: list[dict[str, str]]
+    tmp_path: Path, size: int, unread: list[dict[str, str]]
 ) -> None:
     put(tmp_path, "README.md", "x" * size)
 
@@ -113,9 +119,12 @@ def test_files_over_the_text_limit_are_reported_unread(
     assert report["unread_files"] == unread
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root can read a file whatever its mode")
+@pytest.mark.skipif(
+    os.geteuid() == 0,  # ty: ignore[possibly-missing-attribute]
+    reason="root can read a file whatever its mode",
+)
 def test_files_that_cannot_be_opened_are_reported_unread(
-    tmp_path: Path, cli: Cli
+    tmp_path: Path,
 ) -> None:
     put(tmp_path, "docs/README.md").chmod(0)
 
@@ -127,14 +136,16 @@ def test_files_that_cannot_be_opened_are_reported_unread(
 
 
 def test_unread_files_in_a_nested_scope_are_relative_to_the_repository(
-    tmp_path: Path, cli: Cli
+    tmp_path: Path,
 ) -> None:
     put(tmp_path, "svc/package.json", '{"scripts": {"test": "x"}}')
     put(tmp_path, "svc/README.md", "x" * (DOCUMENTED_TEXT_LIMIT + 1))
 
     report = json.loads(cli(str(tmp_path), "--scope", "svc").out)
 
-    assert report["unread_files"] == [{"path": "svc/README.md", "reason": "too_large"}]
+    assert report["unread_files"] == [
+        {"path": "svc/README.md", "reason": "too_large"}
+    ]
 
 
 UNPARSABLE_MANIFEST = [{"path": "web/package.json", "reason": "unparsable"}]
@@ -158,7 +169,7 @@ UNPARSABLE_MANIFEST = [{"path": "web/package.json", "reason": "unparsable"}]
     ],
 )
 def test_package_json_that_cannot_be_parsed_is_reported(
-    tmp_path: Path, cli: Cli, manifest: str, unread: list[dict[str, str]]
+    tmp_path: Path, manifest: str, unread: list[dict[str, str]]
 ) -> None:
     put(tmp_path, "web/package.json", manifest)
 
@@ -167,7 +178,7 @@ def test_package_json_that_cannot_be_parsed_is_reported(
     assert report["unread_files"] == unread
 
 
-def test_markdown_lists_unread_files(tmp_path: Path, cli: Cli) -> None:
+def test_markdown_lists_unread_files(tmp_path: Path) -> None:
     put(tmp_path, "README.md", "x" * (DOCUMENTED_TEXT_LIMIT + 1))
 
     markdown = cli(str(tmp_path), "--format", "markdown").out
@@ -175,9 +186,7 @@ def test_markdown_lists_unread_files(tmp_path: Path, cli: Cli) -> None:
     assert "## Unread Files\n\n- `README.md`: too_large\n" in markdown
 
 
-def test_list_scopes_warns_about_unread_files_on_stderr(
-    tmp_path: Path, cli: Cli
-) -> None:
+def test_list_scopes_warns_about_unread_files_on_stderr(tmp_path: Path) -> None:
     put(tmp_path, "README.md", "x" * (DOCUMENTED_TEXT_LIMIT + 1))
 
     result = cli(str(tmp_path), "--list-scopes")
@@ -191,7 +200,7 @@ def test_list_scopes_warns_about_unread_files_on_stderr(
     [("svc/extra", True), ("svc/*/CLAUDE.md", True), ("extra", False)],
 )
 def test_excludes_in_a_nested_scope_are_paths_from_the_repository_root(
-    tmp_path: Path, cli: Cli, pattern: str, *, excluded: bool
+    tmp_path: Path, pattern: str, *, excluded: bool
 ) -> None:
     put(tmp_path, "svc/package.json", '{"scripts": {"test": "x"}}')
     put(tmp_path, "svc/extra/CLAUDE.md", "# Guide\n")
@@ -222,7 +231,7 @@ def test_excludes_in_a_nested_scope_are_paths_from_the_repository_root(
     ],
 )
 def test_readme_routing_reaches_a_scope_whatever_its_case(
-    tmp_path: Path, cli: Cli, folder: str, readme: str, *, routed: bool
+    tmp_path: Path, folder: str, readme: str, *, routed: bool
 ) -> None:
     put(tmp_path, "README.md", readme)
     put(tmp_path, f"{folder}/package.json", '{"scripts": {"test": "x"}}')
@@ -245,7 +254,7 @@ def test_readme_routing_reaches_a_scope_whatever_its_case(
     ],
 )
 def test_package_json_script_names_become_tasks(
-    tmp_path: Path, cli: Cli, manifest: str, tasks: list[str]
+    tmp_path: Path, manifest: str, tasks: list[str]
 ) -> None:
     put(tmp_path, "web/package.json", manifest)
 

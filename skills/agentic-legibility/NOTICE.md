@@ -1,6 +1,6 @@
 # Notice
 
-This skill adapts the `agentic-legibility` skill from OpenAI's Build Hours repository. `SKILL.md` and `references/scorecard.md` are mostly its text, edited; the scorecard also documents the files the scorer could not read. `scripts/score_repo.py` started from its script and is substantially edited and extended. `scripts/test_score_repo.py` is written for this skill. The source's `agents/openai.yaml` is left out.
+This skill adapts the `agentic-legibility` skill from OpenAI's Build Hours repository. `SKILL.md` and `references/scorecard.md` are mostly its text, edited; the scorecard also documents the files the scorer could not read. `scripts/score_repo.py` started from its script and is substantially edited and extended. The source's `agents/openai.yaml` is left out.
 
 - Source: <https://github.com/openai/build-hours/tree/main/24-api-codex/skills/agentic-legibility>
 - License: [MIT](https://github.com/openai/build-hours/blob/main/LICENSE)
