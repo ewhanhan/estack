@@ -55,7 +55,7 @@ const repoWith = async (overrides: Record<string, string | null> = {}) => {
   onTestFinished(async () => {
     await rm(root, { recursive: true, force: true });
   });
-  const files = Object.entries({ ...validRepo, ...overrides });
+  const files = Object.entries<string | null>({ ...validRepo, ...overrides });
   await Promise.all(
     files.map(async ([file, content]) => {
       if (content === null) {
@@ -73,6 +73,7 @@ const repoWith = async (overrides: Record<string, string | null> = {}) => {
 describe(loadRepo, () => {
   it("reads package.json, README.md, LICENSE, the own skills in both folders, the locked upstream skills, and the external marketplaces", async () => {
     const { catalog, packageJson: pkg, readme, license } = await loadRepo(await repoWith());
+
     expect(catalog).toStrictEqual({
       name: "estack",
       repo: { owner: "me", repo: "estack" },
@@ -97,6 +98,7 @@ describe(loadRepo, () => {
 
   it("keeps package.json fields in their written order, because gen writes the file back", async () => {
     const { packageJson: pkg } = await loadRepo(await repoWith());
+
     expect(JSON.stringify(pkg)).toBe(validRepo["package.json"]);
   });
 
@@ -106,11 +108,13 @@ describe(loadRepo, () => {
     "git@github.com:me/estack.git",
   ])("reads the owner and repo from %s", async (url) => {
     const { catalog } = await loadRepo(await repoWith({ "package.json": packageJson(url) }));
+
     expect(catalog.repo).toStrictEqual({ owner: "me", repo: "estack" });
   });
 
   it("refuses a repository that is not on GitHub", async () => {
     const root = await repoWith({ "package.json": packageJson("https://gitlab.com/me/estack") });
+
     await expect(loadRepo(root)).rejects.toThrow("repository.url is not a GitHub repository");
   });
 
@@ -129,22 +133,26 @@ describe(loadRepo, () => {
     ],
   ])("refuses a lock entry with %s", async (_case, entry, message) => {
     const root = await repoWith({ "upstream/skills-lock.json": lock(entry) });
+
     await expect(loadRepo(root)).rejects.toThrow(`upstream/skills-lock.json: ✖ ${message}`);
   });
 
   it("refuses an invalid experimental skill", async () => {
     const root = await repoWith({ "experimental/trial/SKILL.md": skill("other") });
+
     await expect(loadRepo(root)).rejects.toThrow("experimental/trial/SKILL.md: ✖ name must match");
   });
 
   it("reads a skill at its repo root as the folder .", async () => {
     const root = await repoWith({ "upstream/skills-lock.json": lock({ skillPath: "SKILL.md" }) });
     const { catalog } = await loadRepo(root);
+
     expect(catalog.upstream.map((s) => s.dir)).toStrictEqual(["."]);
   });
 
   it("refuses a lock that is not JSON", async () => {
     const root = await repoWith({ "upstream/skills-lock.json": "{" });
+
     await expect(loadRepo(root)).rejects.toThrow("upstream/skills-lock.json: ✖ ");
   });
 
@@ -173,11 +181,13 @@ describe(loadRepo, () => {
     ["is missing", null, "file is missing"],
   ])("refuses a marketplaces file that %s", async (_case, file, message) => {
     const root = await repoWith({ "upstream/marketplaces.json": file });
+
     await expect(loadRepo(root)).rejects.toThrow(`upstream/marketplaces.json: ✖ ${message}`);
   });
 
   it("says how to restore a missing upstream copy", async () => {
     const root = await repoWith({ "upstream/.agents/skills/find-skills/SKILL.md": null });
+
     await expect(loadRepo(root)).rejects.toThrow(
       "upstream/.agents/skills does not match the lock; run `vp exec skills install` in upstream/:\n" +
         "upstream/.agents/skills/find-skills/SKILL.md: ✖ file is missing",
@@ -307,6 +317,7 @@ describe(loadOwnSkills, () => {
 
   it("accepts a description of exactly 1024 characters", async () => {
     const root = await repoWith({ [VET]: skill("vet", "d".repeat(1024)) });
+
     await expect(loadOwnSkills("skills", root)).resolves.toHaveLength(1);
   });
 

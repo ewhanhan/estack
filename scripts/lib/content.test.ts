@@ -33,6 +33,7 @@ describe(checkContent, () => {
     ["an empty target", "[a](<>)"],
   ])("accepts a link to %s", async (_case, link) => {
     const report = await check({ "skills/vet/SKILL.md": link, "skills/vet/references/a.md": "a" });
+
     expect(report).toStrictEqual({ errors: [], warnings: [] });
   });
 

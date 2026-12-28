@@ -19,12 +19,42 @@ const config: ViteUserConfig = defineConfig({
   },
   lint: {
     extends: [core, vitest, antiSlop, landmines, selectJsPlugins(["sonarjs"])],
+    categories: {
+      correctness: "error",
+      nursery: "error",
+      pedantic: "error",
+      perf: "error",
+      restriction: "error",
+      style: "error",
+      suspicious: "error",
+    },
     env: { node: true },
     ignorePatterns: [...core.ignorePatterns, ...skillContent],
     options: {
+      reportUnusedDisableDirectives: "error",
       typeAware: true,
       typeCheck: true,
     },
+    rules: {
+      "import/no-default-export": "error",
+      "max-depth": "error",
+      "no-implicit-coercion": "error",
+      "unicorn/explicit-length-check": "error",
+      "unicorn/no-process-exit": "error",
+      "unicorn/prefer-top-level-await": "error",
+    },
+    overrides: [
+      {
+        files: ["vite.config.ts"],
+        rules: { "import/no-default-export": "off" },
+      },
+      {
+        // WARNING: padding-around-all repeats every other padding rule's report, and "off" has no effect here unless this override names the plugin.
+        files: ["**/*.test.ts"],
+        plugins: ["vitest"],
+        rules: { "vitest/padding-around-all": "off" },
+      },
+    ],
   },
   fmt: {
     ignorePatterns: [...skillContent, ...pluginManifests, "**/*.md", "**/*.mdx"],
