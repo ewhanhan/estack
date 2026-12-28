@@ -1,0 +1,42 @@
+name: Install test
+
+# Don't make this check required. When the path filter skips a workflow, its checks stay pending.
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore
+on:
+  push:
+    branches: [main]
+    paths: &install-inputs
+      - .claude-plugin/**
+      - .github/actions/**
+      - .github/workflows/install-test.yml
+      - experimental/**
+      - package.json
+      - plugins/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - scripts/**
+      - skills/**
+      - upstream/**
+  pull_request:
+    paths: *install-inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - uses: ./.github/actions/test-install

@@ -64,4 +64,6 @@ A third-party plugin, listed in `upstream/marketplaces.json`, is a cross-marketp
 
 Before you commit, run `vp check`, `vp test`, `vp run check-skills`, and `vp run gen --check`. If you changed a skill's Python script, also run `vp run test:skills`.
 
-After you change the layout, package.json, or what gen writes, also run `vp run test:install`. It installs a snapshot of the working tree through all three install routes and takes a few minutes.
+After you change the layout, package.json, or what gen writes, also run `vp run test:install`. It installs a snapshot of the working tree through all three install routes and takes a few minutes. `install-test.yml` runs the same test on pull requests and pushes that change what people install.
+
+`live-install-test.yml` runs `vp run test:install --live` every day. It installs what GitHub serves with the latest skills CLI and Claude Code, so it finds breakage that no commit here caused. When it fails and `install-test.yml` passes, look for a new release of one of those clients first.

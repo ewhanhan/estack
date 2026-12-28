@@ -1,0 +1,12 @@
+name: Test installs
+description: Install this checkout through all three documented routes, with pinned clients
+
+runs:
+  using: composite
+  steps:
+    # https://viteplus.dev/guide/package-management/dlx
+    - name: Test all three install routes
+      shell: bash
+      env:
+        DISABLE_AUTOUPDATER: "1"
+      run: vp dlx --package @anthropic-ai/claude-code@2.1.358 -c 'vp run test:install'

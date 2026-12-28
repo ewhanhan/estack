@@ -64,12 +64,8 @@ jobs:
           git diff --check
           git diff HEAD > "$RUNNER_TEMP/upstream.patch"
 
-      # https://viteplus.dev/guide/package-management/dlx
-      - name: Test all three install routes
+      - uses: ./.github/actions/test-install
         if: steps.update.outputs.changed == 'true'
-        env:
-          DISABLE_AUTOUPDATER: "1"
-        run: vp dlx --package @anthropic-ai/claude-code@2.1.358 -c 'vp run test:install'
 
       - name: Cache skills under the new lockfile
         if: steps.update.outputs.changed == 'true' && !inputs.dry_run

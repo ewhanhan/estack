@@ -17,8 +17,10 @@ import type { Catalog, Json } from "./lib/catalog.ts";
 import { REPO_ROOT, SKILLS_BIN, loadRepo } from "./lib/load.ts";
 
 const COMMAND_TIMEOUT_MINUTES = 10;
+const PACKAGE_JSON = "package.json";
+const CLAUDE_IN_USE_MARKER = ".in_use";
 
-const USAGE = `Usage: vpx scripts/test-install.ts [--keep]
+const USAGE = `Usage: vpx scripts/test-install.ts [--live] [--keep]
 
 Installs a snapshot of the working tree the three ways people install estack,
 and checks that every skill lands where it should:
@@ -42,10 +44,17 @@ share the skills CLI cache and the pnpm store. A command that runs longer
 than ${COMMAND_TIMEOUT_MINUTES} minutes fails its route. Needs git, pnpm, claude, and
 network access to GitHub and the npm registry. Telemetry of the skills CLI is off.
 
+With --live, the routes install what GitHub serves instead of the snapshot,
+the way the README tells people to: \`npx skills@latest\`, the newest skills
+release that pnpm accepts, and the claude on PATH. This finds breakage that
+no commit here caused, such as a new skills CLI release. The checkout says
+what to expect, so its HEAD must be the commit GitHub serves.
+
 The first line of output names the temp directory. A failed or interrupted
 run leaves it in place.
 
 Options:
+  --live      Install from GitHub with the latest skills CLI. Needs npx.
   --keep      Keep the temp directory even when every route passes.
   -h, --help  Print this help.`;
 
@@ -75,8 +84,16 @@ const SpawnFailure = z.object({
   stderr: z.string().optional(),
 });
 
+interface Source {
+  repo: string;
+  dependency: string;
+  skillsCli: { command: string; args: string[] };
+  skillsVersion: string;
+}
+
 interface Route {
   catalog: Catalog;
+  source: Source;
   snapshot: string;
   dir: string;
 }
@@ -150,12 +167,47 @@ const takeSnapshot = (target: string) => {
   ]);
 };
 
+const snapshotSource = (snapshot: string) =>
+  ({
+    repo: snapshot,
+    dependency: `git+file://${snapshot}`,
+    skillsCli: { command: SKILLS_BIN, args: [] },
+    skillsVersion: readJson(
+      SkillsPackage,
+      path.join(REPO_ROOT, "node_modules", "skills", PACKAGE_JSON),
+    ).version,
+  }) satisfies Source;
+
+const liveSource = ({ repo: { owner, repo } }: Catalog) => {
+  const slug = `${owner}/${repo}`;
+  const refs = run(REPO_ROOT, "git", ["ls-remote", `https://github.com/${slug}`, "HEAD"]);
+  const [served] = refs.split("\t");
+  const head = run(REPO_ROOT, "git", ["rev-parse", "HEAD"]).trim();
+  const inputs = [OWN_SKILLS_DIR, EXPERIMENTAL_DIR, "upstream", PACKAGE_JSON];
+  const changed = run(REPO_ROOT, "git", ["status", "--porcelain", "--", ...inputs]).trimEnd();
+
+  if (head !== served) {
+    throw new Error(`--live needs a checkout of ${served}, which GitHub serves; HEAD is ${head}`);
+  }
+
+  if (changed !== "") {
+    throw new Error(`--live needs a checkout without changes to what it installs:\n${changed}`);
+  }
+
+  return {
+    repo: slug,
+    dependency: `github:${slug}`,
+    skillsCli: { command: "npx", args: ["--yes", "skills@latest"] },
+    skillsVersion: "latest",
+  } satisfies Source;
+};
+
 const newProject = (dir: string, name: string, fields: { [key: string]: Json } = {}) => {
   const project = path.join(dir, name);
 
   mkdirSync(project, { recursive: true });
   writeFileSync(
-    path.join(project, "package.json"),
+    path.join(project, PACKAGE_JSON),
     `${JSON.stringify({ name, private: true, ...fields }, null, 2)}\n`,
   );
 
@@ -174,14 +226,27 @@ const compareNames = (what: string, actual: string[], expected: string[]) => {
   ];
 };
 
-const skillsAdd = ({ catalog, snapshot, dir }: Route) => {
+const skillsAdd = ({ catalog, source, dir }: Route) => {
+  const { command, args } = source.skillsCli;
+
   const add = (consumer: string, skill: string, expected: string[]) => {
     const project = newProject(dir, consumer);
 
-    run(project, SKILLS_BIN, ["add", snapshot, "--skill", skill, "--agent", "universal", "--yes"]);
+    run(project, command, [
+      ...args,
+      "add",
+      source.repo,
+      "--skill",
+      skill,
+      "--agent",
+      "universal",
+      "--yes",
+    ]);
 
     return compareNames(`skills add --skill ${skill}`, installedSkills(project), expected);
   };
+
+  console.log(`skills ${run(newProject(dir, "version"), command, [...args, "--version"]).trim()}`);
 
   return [
     ...add(
@@ -193,17 +258,13 @@ const skillsAdd = ({ catalog, snapshot, dir }: Route) => {
   ];
 };
 
-const skillsSync = ({ catalog, snapshot, dir }: Route) => {
-  const { version } = readJson(
-    SkillsPackage,
-    path.join(REPO_ROOT, "node_modules", "skills", "package.json"),
-  );
-
+const skillsSync = ({ catalog, source, dir }: Route) => {
   const project = newProject(dir, "consumer", {
-    devDependencies: { [catalog.name]: `git+file://${snapshot}`, skills: version },
+    devDependencies: { [catalog.name]: source.dependency, skills: source.skillsVersion },
   });
 
   run(project, "pnpm", ["install"]);
+  console.log(`skills ${run(project, "pnpm", ["exec", "skills", "--version"]).trim()}`);
   run(project, "pnpm", [
     "exec",
     "skills",
@@ -257,7 +318,7 @@ const loadedSkills = (details: string) => {
     .filter((name) => name !== "");
 };
 
-const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
+const claudePlugin = ({ catalog, source, snapshot, dir }: Route) => {
   const project = newProject(dir, "consumer");
   const env = { CLAUDE_CONFIG_DIR: path.join(dir, "claude-config") };
   const claude = (...args: string[]) => run(project, "claude", ["plugin", ...args], env);
@@ -265,11 +326,11 @@ const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
   const experimental = `${catalog.name}-experimental`;
   const listPlugins = () => PluginList.parse(JSON.parse(claude("list", "--json")));
 
+  console.log(`claude ${run(project, "claude", ["--version"], env).trim()}`);
   run(project, "git", ["init", "--quiet"]);
-  claude("marketplace", "add", snapshot);
 
-  for (const { source } of catalog.marketplaces) {
-    claude("marketplace", "add", source);
+  for (const marketplace of [source.repo, ...catalog.marketplaces.map((m) => m.source)]) {
+    claude("marketplace", "add", marketplace);
   }
 
   claude("install", `${pack}@${catalog.name}`, "--scope", "project");
@@ -333,7 +394,7 @@ const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
       ? [`${id} has no install path`]
       : compareNames(
           `${id} folder`,
-          readdirSync(installPath),
+          readdirSync(installPath).filter((entry) => entry !== CLAUDE_IN_USE_MARKER),
           readdirSync(path.join(snapshot, folder)),
         );
   });
@@ -372,7 +433,7 @@ const check = (route: string, test: (context: Route) => string[], context: Route
   return problems.length === 0;
 };
 
-const main = async (keep: boolean) => {
+const main = async ({ keep, live }: { keep: boolean; live: boolean }) => {
   const { catalog } = await loadRepo();
   const work = mkdtempSync(path.join(tmpdir(), "estack-install-"));
   const snapshot = path.join(work, "snapshot");
@@ -384,8 +445,15 @@ const main = async (keep: boolean) => {
   try {
     takeSnapshot(snapshot);
 
+    const source = live ? liveSource(catalog) : snapshotSource(snapshot);
+
     const results = Object.entries(ROUTES).map(([route, test]) =>
-      check(route, test, { catalog, snapshot, dir: path.join(work, route.replaceAll(" ", "-")) }),
+      check(route, test, {
+        catalog,
+        source,
+        snapshot,
+        dir: path.join(work, route.replaceAll(" ", "-")),
+      }),
     );
 
     passed = !results.includes(false);
@@ -405,6 +473,7 @@ const main = async (keep: boolean) => {
 try {
   const { values } = parseArgs({
     options: {
+      live: { type: "boolean", default: false },
       keep: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -414,7 +483,7 @@ try {
   if (values.help) {
     console.log(USAGE);
   } else {
-    await main(values.keep);
+    await main(values);
   }
 } catch (error) {
   console.error(`test-install: ${error instanceof Error ? error.message : String(error)}`);
