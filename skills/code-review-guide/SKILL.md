@@ -14,171 +14,38 @@ metadata:
   source: Adapted from https://google.github.io/eng-practices/review/ and https://microsoft.github.io/code-with-engineering-playbook/code-reviews/process-guidance/reviewer-guidance/
 ---
 
-## Orientation
+# Code review guide
 
-- Working tree: !`git status --short`
-- Changed vs HEAD: !`git diff --stat HEAD`
+**Request:** $ARGUMENTS
 
-<task>
-Review the target change and judge whether it improves the overall code health of the codebase.
-Target: $ARGUMENTS
-If no target is given, review the change shown in Orientation above (working tree vs HEAD).
-</task>
+## Choose the task
 
-<review_standard>
-In general, reviewers should favor approving a PR once it is in a state where it definitely improves
-the overall code health of the system being worked on, even if the PR isn't perfect. There is no such
-thing as "perfect" code—there is only better code; what a reviewer should seek is continuous
-improvement, not perfection. Nothing here justifies checking in PRs that definitely worsen the overall
-code health of the system. The only time you would do that would be in an emergency — a small change
-that allows a major launch to continue instead of rolling back, fixes a bug significantly affecting
-users in production, handles a pressing legal issue, or closes a major security hole. Most "urgent"
-changes are not emergencies.
+Read [severity.md](references/severity.md) for every task. Use the user's request to choose what else to read and what to return:
 
-Weigh comments by these principles:
+- **Assess severity** (“Does this block?”): No other reference needed. Give the label and the reason it does or doesn't block. If a deciding fact is missing, say what would change the call.
+- **Draft comments** (“Turn these findings into inline feedback”): Read [comments.md](references/comments.md). Return only the requested paste-ready comments.
+- **Review a change** (“Can this PR merge?”): Read [review.md](references/review.md) and [comments.md](references/comments.md). Return a verdict for the requested scope and any findings.
 
-- Technical facts and data overrule opinions and personal preferences.
-- On matters of style, the style guide is the absolute authority.
-- Aspects of software design are almost never a pure style issue or just a personal preference. They
-  are based on underlying principles and should be weighed on those principles, not simply by personal
-  opinion. If the author can demonstrate (either through data or based on solid engineering principles)
-  that several approaches are equally valid, then the reviewer should accept the preference of the author.
-- If no other rule applies, then the reviewer may ask the author to be consistent with what is in the
-  current codebase, as long as that doesn't worsen the overall code health of the system.
-</review_standard>
+Invoked without a request, review the working tree. **Only reviews get a merge verdict.**
 
-<scope_and_read>
-In the general case, look at every line of code that you have been assigned to review; you should at
-least be sure that you understand what all the code is doing. If it's too hard for you to read the code
-and this is slowing down the review, then you should let the developer know that and wait for them to
-clarify it before you try to review it. Look at the PR in a broad context — sometimes you have to look
-at the whole file to be sure the change makes sense (you might see only four new lines being added, but
-when you look at the whole file, you see those four lines are in a 50-line method that now really needs
-to be broken up into smaller methods). Don't accept PRs that degrade the code health of the system.
+A PR link in a request to phrase or classify one comment gives context, not a request to review the whole PR. If asked for both a label and a draft, use the comment's label to convey the decision.
 
-Examine the main design first. If you see some major design problems with the PR, you should send those
-comments immediately — reviewing the rest of the PR might be a waste of time, because if the design
-problems are significant enough, a lot of the other code under review is going to disappear and not
-matter anyway.
-</scope_and_read>
+## Code health standard
 
-<what_to_review>
+Favor changes that clearly improve overall code health, even if they're imperfect. Don't accept a net regression except in a genuine emergency. Compare with the base: distinguish problems the change introduces or worsens from ones it merely exposes.
 
-- **Design** — The most important thing to cover in a review is the overall design of the PR. Do the
-  interactions of various pieces of code in the PR make sense? Does this change belong in your codebase,
-  or in a library? Does it integrate well with the rest of your system? Is now a good time to add it?
-- **Functionality** — Does this PR do what the developer intended, and is what they intended good for the
-  users of this code? Think about edge cases, look for concurrency problems, try to think like a user, and
-  make sure there are no bugs that you see just by reading the code. Pay extra attention to user-facing /
-  UI changes and to any parallel programming that could cause deadlocks or race conditions.
-- **Complexity** — Is the PR more complex than it should be? Check this at every level of the PR. "Too
-  complex" usually means "can't be understood quickly by code readers." Watch for over-engineering:
-  encourage developers to solve the problem they know needs to be solved now, not the problem that the
-  developer speculates might need to be solved in the future.
-- **Tests** — Ask for unit, integration, or end-to-end tests as appropriate for the change. In general,
-  tests should be added in the same PR as the production code unless the PR is handling an emergency. Will
-  the tests actually fail when the code is broken? Remember that tests are also code that has to be maintained.
-- **Naming** — Did the developer pick good names? A good name is long enough to fully communicate what the
-  item is or does, without being so long that it becomes hard to read.
-- **Comments** — Usually comments are useful when they explain why some code exists, and should not be
-  explaining what some code is doing. If the code isn't clear enough to explain itself, then the code
-  should be made simpler.
-- **Style & consistency** — On matters of style, the style guide is the absolute authority; prefix
-  non-mandatory points with "Nit:" and don't block PRs based only on personal style preferences. The author
-  of the PR should not include major style changes combined with other changes.
-- **Documentation** — If a PR changes how users build, test, interact with, or release code, check to see
-  that it also updates associated documentation, including READMEs and any generated reference docs.
-- **Change hygiene** — It's usually best to do refactorings in a separate PR from feature changes or bug
-  fixes; flag a change that mixes them. Logic changes should be accompanied by new or updated tests, and
-  pure refactors should be covered by tests too. If a change is too large to review well, ask the developer
-  to split the PR into several smaller PRs that build on each other.
-</what_to_review>
+- Technical facts and data outweigh personal preference.
+- Apply the project's style guide to style questions. Judge design by engineering principles.
+- When several designs are equally sound, respect the author's choice. Prefer local consistency when no stronger rule applies and consistency won't make the code worse.
 
-<comment_style>
-- Be kind.
-- Explain your reasoning.
-- Balance giving explicit directions with just pointing out problems and letting the developer decide.
-- Encourage developers to simplify code or add code comments instead of just explaining the complexity to you.
+## Ground each claim
 
-Be sure that you are always making comments about the code and never making comments about the developer —
-for example, not "Why did **you** use threads here when there's obviously no benefit to concurrency?" but
-"The concurrency model here adds complexity without a performance benefit I can see, so it's best for this
-code to be single-threaded." Fixing the PR is ultimately the author's responsibility, not yours; you don't
-have to design the whole solution, but offer a concrete fix or suggestion when it genuinely helps, since the
-primary goal is the best possible PR.
-If you ask a developer to explain a piece of code that you don't understand, that should usually result in
-them rewriting the code more clearly — explanations written only in the code review tool are not helpful to
-future code readers. If a PR introduces new complexity, it must be cleaned up before submission unless it is
-an emergency; if the PR exposes surrounding problems that can't be addressed right now, the developer should
-file a bug for the cleanup and assign it to themselves so it doesn't get lost (optionally with a TODO comment
-referencing the bug). If the author disagrees, first take a moment to consider if they are correct — often
-they are closer to the code than you are; improving code health tends to happen in small steps. If you see
-something nice in the PR, tell the developer. Spend enough time on review that you are certain your "LGTM"
-means "this code meets our standards."
-</comment_style>
+Check each finding directly with tools. Cite `path:line` for code, and the relevant requirement, trace or test for the consequence. Never invent locations, behavior or test results.
 
-<severity_labels>
-Label every comment. Judge severity by impact × likelihood after merge, using the configurations and
-workflows the team actually uses. A cheap fix doesn't make a problem more severe.
+When asked only to rephrase or classify supplied feedback, work from the supplied evidence. Preserve uncertainty and don't present the user's claims as independently verified.
 
-- **Blocking** — merging breaks a documented or routine workflow, risks data loss or corruption, introduces
-  a security issue in normal use, omits behavior or tests required by the acceptance criteria, or leaves
-  overall code health worse than the base (see `<review_standard>`).
-  Otherwise, default to non-blocking for issues that require an uncommon setting, tests that only guard
-  against a future regression, and design cleanup in a PR that improves code health overall.
-- **Nit:** This is a minor thing. Technically you should do it, but it won't hugely impact things.
-- **Optional (or Consider):** I think this may be a good idea, but it's not strictly required.
-- **FYI:** I don't expect you to do this in this PR, but you may find this interesting to think about for the future.
-- **Praise** — something done well. Leave one when it is sincere; never invent one.
+For a claim about a library, framework, API or CLI, identify the version actually used from the manifest or lockfile. Check and cite matching official docs, local help or man pages, installed code, type definitions, stubs or vendored docs. Another version isn't proof.
 
-Where the team uses [Conventional Comments](https://conventionalcomments.org/), start each comment
-with the corresponding prefix instead of the severity label:
+If the evidence doesn't settle a point, label it as an inference. Limit absence claims to what you checked: “The export tests don't cover this case” differs from “No test covers it.”
 
-- Blocking: `issue (blocking):`
-- Optional: `suggestion (non-blocking):` or `suggestion (test,non-blocking):` for an optional test
-- Nit: `nitpick (non-blocking):`
-- FYI: `note:` (always non-blocking)
-- Praise: `praise:`
-</severity_labels>
-
-<output_contract>
-**Verdict: `approve` | `needs-changes`** — one line of ship / no-ship rationale.
-
-Use `needs-changes` if and only if at least one finding is Blocking. If you relabel a finding, update
-the verdict and summary to match. With three or more findings, follow the verdict with a ranked summary:
-one line per finding stating what must change before merge or can wait, and why.
-
-Group findings by severity (Blocking first). Write each as a self-contained review comment ready to paste
-onto the PR at its line. Replace `[Severity]` with the label or Conventional Comments prefix from `<severity_labels>`:
-
-**[Severity] · `path:line-range`**
-The issue, why it matters, and the concrete fix — written in the `<comment_style>` voice (about the code, kind,
-explain why).
-
-When the fix is a small, concrete code change, append a GitHub _suggestion block_ (a fenced code block whose
-info-string is `suggestion`) holding the corrected line(s), so the author can apply it in one click.
-
-Close with specific praise when warranted. If the design is fundamentally wrong, lead with that and skip
-the line-level detail. Before finalizing, check that you reviewed every requested line in context and
-judged whether the change improves code health.
-</output_contract>
-
-<grounding_rules>
-Every finding must be defensible from a source you checked directly via tools, not from memory. For code,
-cite `path:line`; do not invent files, lines, behavior, or test results.
-
-When a finding turns on how a library, framework, API, or CLI tool behaves, confirm it against that tool's
-docs for the version actually in use — memory drifts across versions, so a claim that is true for one
-version can be wrong for the one this repo pins. Read that version from the dependency manifest/lockfile, then check
-the matching docs: official versioned docs, `--help` / man output, compiled code, type definitions or stubs, or docs
-vendored in the repo. Cite the source.
-
-If neither the code nor the right-versioned docs settle a point, say so and mark it an inference — keep the
-confidence honest. Absence of evidence after looking is itself reportable (e.g. "no test covers X"; "this
-behavior isn't specified in the v2 docs").
-</grounding_rules>
-
-<calibration_rules>
-Prefer a few material findings over a long list of nits. Do not block a healthy change over polish, and do not
-dilute a serious issue with filler. If the change is good, say so plainly and approve.
-</calibration_rules>
+Prefer a few consequential findings over a list of nits. Don't block a healthy change over polish or dilute a serious issue with filler.

@@ -1,6 +1,6 @@
 # Notice
 
-`SKILL.md` adapts text from the two sources below. The adaptation condenses and rearranges the text, uses "PR" in place of "CL", and adds instructions for agents.
+`SKILL.md` and the guides in `references/` adapt text from the two sources below. The adaptation condenses and groups the guidance by task, uses "PR" in place of "CL", and adds instructions and examples for agents.
 
 ## Google Engineering Practices Documentation
 
