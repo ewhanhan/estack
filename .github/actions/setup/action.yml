@@ -48,7 +48,7 @@ runs:
         key: skills-${{ hashFiles('upstream/skills-lock.json') }}
 
     # Frozen installs also verify the hashes of cached copies.
-    # https://github.com/vercel-labs/skills/blob/v1.10.1/docs/commands.md#skills-install
+    # https://github.com/vercel-labs/skills/blob/v1.12.2/docs/commands.md#skills-install
     - name: Restore and verify upstream skills
       shell: bash
       working-directory: upstream

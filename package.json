@@ -25,15 +25,15 @@
     "check": "vp check"
   },
   "devDependencies": {
-    "@interfere/landmines": "^0.1.1",
-    "@types/node": "^26.6.5",
+    "@interfere/landmines": "^0.5.0",
+    "@types/node": "^26.6.12",
     "@types/spdx-expression-parse": "4.0.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "eslint-plugin-sonarjs": "^4.2.3",
-    "skills": "1.10.1",
+    "skills": "1.12.2",
     "spdx-expression-parse": "5.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "ultracite": "^8.3.2",
+    "ultracite": "^8.4.2",
     "vite-plus": "catalog:",
     "yaml": "2.9.1",
     "zod": "4.6.7"
@@ -41,7 +41,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.26.0",
+      "version": "12.31.0",
       "onFail": "download"
     }
   },
