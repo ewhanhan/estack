@@ -19,14 +19,15 @@ requires-python = ">=3.9"
 dependencies = [] # Keep this empty: no script runs through this project.
 
 [dependency-groups]
+# Renovate skips a package that has no version here.
 dev = [
-  "hypothesis",
+  "hypothesis>=6.179.0",
   "mypy>=1.20,<2", # The last series that can check for Python 3.9.
   "pydantic>=2.14.4", # score_repo.py imports it.
-  "pytest",
-  "pytest-xdist",
-  "ruff",
-  "ty",
+  "pytest>=9.2.0",
+  "pytest-xdist>=3.9.0",
+  "ruff>=0.17.8",
+  "ty>=1.5.0",
 ]
 
 [tool.uv]

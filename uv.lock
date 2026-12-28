@@ -48,13 +48,13 @@ dev = ">=3.12"
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "hypothesis", marker = "python_full_version >= '3.12'" },
+    { name = "hypothesis", marker = "python_full_version >= '3.12'", specifier = ">=6.179.0" },
     { name = "mypy", marker = "python_full_version >= '3.12'", specifier = ">=1.20,<2" },
     { name = "pydantic", marker = "python_full_version >= '3.12'", specifier = ">=2.14.4" },
-    { name = "pytest", marker = "python_full_version >= '3.12'" },
-    { name = "pytest-xdist", marker = "python_full_version >= '3.12'" },
-    { name = "ruff", marker = "python_full_version >= '3.12'" },
-    { name = "ty", marker = "python_full_version >= '3.12'" },
+    { name = "pytest", marker = "python_full_version >= '3.12'", specifier = ">=9.2.0" },
+    { name = "pytest-xdist", marker = "python_full_version >= '3.12'", specifier = ">=3.9.0" },
+    { name = "ruff", marker = "python_full_version >= '3.12'", specifier = ">=0.17.8" },
+    { name = "ty", marker = "python_full_version >= '3.12'", specifier = ">=1.5.0" },
 ]
 
 [[package]]

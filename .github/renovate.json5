@@ -1,0 +1,43 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", "group:vitePlus"],
+
+  // Projects that the evals set up, and third-party skills, which update-upstream.yml updates.
+  ignorePaths: ["upstream/**", "skills/**/evals/**", "experimental/**/evals/**"],
+
+  // Starts after update-upstream.yml, which stops if main changes while it runs.
+  timezone: "America/New_York",
+  schedule: ["* 6-11 * * 1"],
+
+  // Gives a broken or malicious release time to be found.
+  minimumReleaseAge: "3 days",
+
+  // By default, Renovate leaves a range in pyproject.toml alone if the new version fits it.
+  rangeStrategy: "bump",
+
+  // main has no required checks, so GitHub's auto-merge wouldn't wait for CI. Renovate does.
+  platformAutomerge: false,
+  automergeStrategy: "squash",
+
+  packageRules: [
+    {
+      matchUpdateTypes: ["minor", "patch", "digest"],
+      automerge: true,
+    },
+    {
+      description: "mypy 2 can't check for Python 3.9.",
+      matchPackageNames: ["mypy"],
+      allowedVersions: "<2",
+    },
+  ],
+
+  customManagers: [
+    {
+      customType: "regex",
+      description: "The Claude Code version that the install test runs.",
+      managerFilePatterns: ["/^\\.github/actions/test-install/action\\.yml$/"],
+      matchStrings: ["--package (?<depName>@anthropic-ai/claude-code)@(?<currentValue>[\\d.]+)"],
+      datasourceTemplate: "npm",
+    },
+  ],
+}
