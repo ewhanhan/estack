@@ -111,6 +111,14 @@ class Tools:
     lua_filter: Path
 
 
+class Options:
+    """The command line's options, typed because argparse's own are not."""
+
+    file: str
+    test: bool
+    out: Path | None
+
+
 def main() -> int:
     """Return the exit code of one command-line run."""
     args = parse_args()
@@ -123,7 +131,7 @@ def main() -> int:
     return 0
 
 
-def convert_and_copy(args: argparse.Namespace) -> str:
+def convert_and_copy(args: Options) -> str:
     """Return a report, once the message is on the pasteboard."""
     markdown = read_markdown(args.file)
     tools = find_tools()
@@ -133,7 +141,7 @@ def convert_and_copy(args: argparse.Namespace) -> str:
     return write_and_copy(html, text, args, tools)
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args() -> Options:
     """Return the command line's options."""
     parser = argparse.ArgumentParser(
         prog="md-to-teams",
@@ -164,7 +172,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help="also keep the HTML and text in this folder, named after the file",
     )
-    return parser.parse_args()
+    return parser.parse_args(namespace=Options())
 
 
 def read_standard_input() -> str:
@@ -475,9 +483,7 @@ def count_links(answer: str) -> int:
         raise CopyError(message) from error
 
 
-def write_and_copy(
-    html: str, text: str, args: argparse.Namespace, tools: Tools
-) -> str:
+def write_and_copy(html: str, text: str, args: Options, tools: Tools) -> str:
     """Return a report, after both versions are on the pasteboard."""
     stem = "message" if args.file == "-" else Path(args.file).stem
     where, kept = "the clipboard", ""

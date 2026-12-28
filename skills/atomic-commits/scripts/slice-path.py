@@ -3187,6 +3187,38 @@ class RawSelector:
         self.origin = origin
 
 
+class Options:
+    """The command line's options, typed because argparse's own are not.
+
+    Only `command` is always set. Reading an option that the command doesn't
+    have raises AttributeError.
+    """
+
+    command: str
+
+    # show and stage
+    path: str
+
+    # stage
+    message: str | None
+
+    # stage and plan
+    dry_run: bool
+
+    # plan
+    plan_file: str
+    abandon: bool
+
+    # slice
+    in_patch: str
+    out_patch: str
+    check: str
+
+    # stage and slice
+    selectors: list[RawSelector] | None
+    snapshot: bool
+
+
 def _raw_selectors(namespace: argparse.Namespace) -> list[RawSelector]:
     """Returns the selectors argparse has collected so far, in order."""
     found = cast("list[RawSelector] | None", namespace.selectors)
@@ -3384,8 +3416,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def cli_rules(
-    parser: argparse.ArgumentParser,
-    namespace: argparse.Namespace,
+    parser: argparse.ArgumentParser, args: Options
 ) -> tuple[Rule, ...]:
     """Returns the rules that the command line's selector flags describe.
 
@@ -3394,15 +3425,14 @@ def cli_rules(
 
     Args:
         parser: The command-line parser, for usage errors.
-        namespace: The parsed command line.
+        args: The parsed command line.
     """
-    raws = _raw_selectors(namespace)
-    if not raws:
-        snapshot = cast("bool", namespace.snapshot)
+    raws = args.selectors
+    if raws is None:
         flags = [
             f"--{kind.key}"
             for kind in SELECTOR_KINDS
-            if snapshot or not kind.needs_snapshot
+            if args.snapshot or not kind.needs_snapshot
         ]
         parser.error(
             f"give at least one selector: {', '.join(flags[:-1])} or "
@@ -3416,25 +3446,22 @@ def cli_rules(
         parser.error(exc.message)
 
 
-def _dispatch(
-    parser: argparse.ArgumentParser, args: argparse.Namespace
-) -> None:
+def _dispatch(parser: argparse.ArgumentParser, args: Options) -> None:
     """Runs the command that `args` names.
 
     Args:
         parser: The parser that produced `args`, for usage errors.
         args: The parsed command line.
     """
-    command = cast("str", args.command)
-    if command == "slice":
+    if args.command == "slice":
         check = None if args.check == "none" else CheckTarget(args.check)
         cmd_slice(args.in_patch, args.out_patch, check, cli_rules(parser, args))
         return
-    rules = cli_rules(parser, args) if command == "stage" else ()
+    rules = cli_rules(parser, args) if args.command == "stage" else ()
     repo = Repo.discover()
-    if command == "show":
+    if args.command == "show":
         cmd_show(repo, repo.repo_path(args.path))
-    elif command == "stage":
+    elif args.command == "stage":
         cmd_stage(
             repo,
             repo.repo_path(args.path),
@@ -3460,7 +3487,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         argv: The arguments; sys.argv[1:] if None.
     """
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(argv, namespace=Options())
     try:
         _dispatch(parser, args)
     except Error as exc:

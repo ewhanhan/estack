@@ -1470,7 +1470,19 @@ def to_markdown(report: Report) -> str:
     return "\n".join(lines)
 
 
-def parse_args() -> argparse.Namespace:
+class Options:
+    """The command line's options, typed because argparse's own are not."""
+
+    repo: str
+    format: Literal["json", "markdown"]
+    metric: list[str]
+    list_metrics: bool
+    list_scopes: bool
+    scope: str
+    exclude: list[str]
+
+
+def parse_args() -> Options:
     """Return the command line's options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -1503,6 +1515,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--scope",
+        default="",
         help=(
             "Relative path to a nested scope to score instead of allowing "
             "auto-selection."
@@ -1517,7 +1530,7 @@ def parse_args() -> argparse.Namespace:
             "with --scope. Repeat as needed."
         ),
     )
-    return parser.parse_args()
+    return parser.parse_args(namespace=Options())
 
 
 def require_folder(path: Path, name: str) -> None:
