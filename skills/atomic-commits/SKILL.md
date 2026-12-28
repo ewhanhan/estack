@@ -199,6 +199,22 @@ A selector that matches nothing fails with exit 3 and stages nothing; compare it
 
 Staging and committing leave the working tree untouched, so later commits rerun `stage` with the plan's line ranges to peel off the next piece. If the working tree does change mid-sequence (a hook's fix, an edit of your own), rerun `show` and re-derive the ranges before the next `stage`, and check that its dry-run still matches the plan. After staging, verify with `git diff --cached` that the staged content matches the plan.
 
+**A line that two commits share** (for example, an import line that gains a name for each commit): the script only takes whole lines, so it can't split one. Keep the changes in one commit if neither makes sense alone. Otherwise, stage a version of the file that sits between the two:
+
+```bash
+# 1. Write the whole file as it should be after this commit to a temp file
+
+# 2. Stage that content without touching the working tree. For a new file, use
+#    mode=100644 and add --add before --cacheinfo
+mode="$(git ls-files -s -- <file> | cut -d' ' -f1)"
+git update-index --cacheinfo "$mode,$(git hash-object -w --path=<file> <temp-file>),<file>"
+
+# 3. Verify that only this commit's part is staged
+git diff --cached <file>
+```
+
+After that commit, `git diff <file>` shows only what's left, and `stage` slices it as usual. Make this commit before you run a `plan` that includes the file, because a plan needs a clean index.
+
 If the bundled script is missing or broken, fall back to hand-slicing: export `git diff <file>` to a temp patch, keep only the header and the desired `@@` hunks, apply with `git apply --cached`, and delete the temp files.
 
 #### Step B: Write Commit Message
