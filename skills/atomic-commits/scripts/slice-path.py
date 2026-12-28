@@ -114,7 +114,8 @@ if TYPE_CHECKING:
         Sequence,
     )
     from collections.abc import Set as AbstractSet
-    from typing import TypeAlias
+
+    from typing_extensions import TypeAlias  # typing has it from 3.10.
 
 HUNK_RE = re.compile(
     r"@@ -(?P<old_start>\d+)(?:,(?P<old_count>\d+))?"
