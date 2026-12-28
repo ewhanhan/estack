@@ -10,6 +10,9 @@ const VET = "skills/vet/SKILL.md";
 const skill = (name: string, description = `${name} does a thing.`) =>
   `---\nname: ${name}\ndescription: ${description}\nmetadata:\n  author: me\n---\n\n# ${name}\n`;
 
+const trial = (name: string) =>
+  skill(name).replace("  author: me\n", '  author: me\n  internal: "true"\n');
+
 const packageJson = (url: string) =>
   JSON.stringify({
     name: "estack",
@@ -41,7 +44,7 @@ const validRepo = {
   "README.md": "# estack\n",
   LICENSE: "MIT License\n",
   [VET]: skill("vet"),
-  "experimental/trial/SKILL.md": skill("trial"),
+  "experimental/trial/SKILL.md": trial("trial"),
   "upstream/skills-lock.json": lock(),
   "upstream/marketplaces.json": marketplaces(),
   "upstream/.agents/skills/find-skills/SKILL.md": skill(
@@ -138,9 +141,17 @@ describe(loadRepo, () => {
   });
 
   it("refuses an invalid experimental skill", async () => {
-    const root = await repoWith({ "experimental/trial/SKILL.md": skill("other") });
+    const root = await repoWith({ "experimental/trial/SKILL.md": trial("other") });
 
     await expect(loadRepo(root)).rejects.toThrow("experimental/trial/SKILL.md: ✖ name must match");
+  });
+
+  it("refuses an experimental skill that `skills add --skill '*'` would install", async () => {
+    const root = await repoWith({ "experimental/trial/SKILL.md": skill("trial") });
+
+    await expect(loadRepo(root)).rejects.toThrow(
+      'experimental/trial/SKILL.md: ✖ an experimental skill needs metadata.internal: "true"',
+    );
   });
 
   it("reads a skill at its repo root as the folder .", async () => {
@@ -260,6 +271,11 @@ describe(loadOwnSkills, () => {
       "a metadata value that is not a string",
       { [VET]: "---\nname: vet\ndescription: d\nmetadata:\n  author: me\n  version: 1\n---\n" },
       "metadata values must be strings",
+    ],
+    [
+      "metadata.internal outside experimental/",
+      { [VET]: trial("vet") },
+      "only an experimental skill can set metadata.internal",
     ],
     [
       "a license that is not a string",

@@ -4,6 +4,7 @@ description: "Standards for readable, typed, tested Python. Use when writing, ch
 license: MIT
 metadata:
   author: ewhanhan
+  internal: "true"
   version: '2026.12.27'
   source: Adapted from https://github.com/microsoft/hve-core/blob/main/.github/plugins/sdlc/skills/coding-standards/python-foundational/SKILL.md
 ---

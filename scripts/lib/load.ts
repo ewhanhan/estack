@@ -125,7 +125,7 @@ const MarketplacesFile = json.pipe(
 
 const UpstreamSkillFile = frontmatter.pipe(z.object({ description: z.string() }));
 
-const ownSkillFile = (folder: string) =>
+const ownSkillFile = (dir: string, folder: string) =>
   frontmatter
     .pipe(
       z.object({
@@ -164,6 +164,13 @@ const ownSkillFile = (folder: string) =>
         license !== undefined,
       { path: ["license"], error: "a skill adapted from someone else's text needs its license" },
     )
+    .refine(({ metadata }) => (metadata["internal"] === "true") === (dir === EXPERIMENTAL_DIR), {
+      path: ["metadata", "internal"],
+      error:
+        dir === EXPERIMENTAL_DIR
+          ? `an experimental skill needs metadata.internal: "true", so that \`skills add --skill '*'\` skips it`
+          : "only an experimental skill can set metadata.internal, because `skills add --skill '*'` skips it",
+    })
     .transform(({ name, description }) => ({ name, description }));
 
 /** Reads a UTF-8 file, or returns null when nothing exists at `file`. */
@@ -229,7 +236,7 @@ export const loadOwnSkills = async (dir: string, root = REPO_ROOT) => {
     `invalid skills in ${dir}/:`,
     folders.map(
       async (folder) =>
-        await readParsed(ownSkillFile(folder), root, path.join(dir, folder, "SKILL.md")),
+        await readParsed(ownSkillFile(dir, folder), root, path.join(dir, folder, "SKILL.md")),
     ),
   );
 };

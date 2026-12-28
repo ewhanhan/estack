@@ -10,7 +10,9 @@ SKILL.md whose frontmatter name matches the folder, whose description is not
 empty and has at most 1024 characters, and whose metadata names an author.
 Metadata values must be strings, and a license must be an SPDX license
 expression such as MIT. A skill whose metadata.source starts with "Adapted
-from", in any letter case, also needs a license.
+from", in any letter case, also needs a license. An experimental skill, and
+no other, sets metadata.internal to "true", which keeps it out of
+\`skills add --skill '*'\`.
 
 Each relative Markdown link must point at a file in the same skill. A SKILL.md
 over 500 lines, or a Markdown file over 40000 characters, gets a warning,

@@ -67,8 +67,9 @@ const collator = new Intl.Collator("en");
 export const OWN_SKILLS_DIR = "skills";
 
 /**
- * Where trial skills live. WARNING: keep this folder outside `skills/`: the skills CLI searches `skills/.experimental`
- * too, so `skills add --skill '*'` would install the trial skills there with the stable ones.
+ * Where trial skills live, outside `skills/` because installs of the content plugin and the package copy all of that
+ * folder. WARNING: the skills CLI finds these skills through marketplace.json, so each one must set
+ * `metadata.internal`, or `skills add --skill '*'` installs it with the stable ones.
  */
 export const EXPERIMENTAL_DIR = "experimental";
 

@@ -4,6 +4,7 @@ description: Assesses review feedback on your own pull request, verifies each cl
 disable-model-invocation: true
 metadata:
   author: ewhanhan
+  internal: "true"
 ---
 
 # Address review feedback
