@@ -4,20 +4,16 @@ description: >
   React escape hatches — refs (useRef), Effects (useEffect), and custom hooks
   for stepping outside React's normal data flow. Covers refs vs state, DOM
   access for focus/scroll/measure, syncing with external systems (WebSocket,
-  timers, third-party widgets), avoiding Effects when state derivation or an
-  event handler would do, the dependency array, fixing infinite loops,
-  separating non-reactive code with `useEffectEvent`, and extracting reusable
-  stateful logic into custom hooks. Triggers when writing or debugging
-  `useEffect`, getting `exhaustive-deps` lint warnings, hitting infinite
-  re-render loops, Effects firing twice in dev (StrictMode), needing a mutable
-  value that doesn't trigger re-renders, accessing a DOM node, reading the
-  latest prop or state inside an Effect without making it reactive,
-  refactoring repeated `useState`+`useEffect` into a custom hook, deriving
-  state in an Effect, or resetting state on prop change with an Effect (often
-  a smell). Complementary to react-resilient-components — that skill is the
-  high-level resilience principles, this one is the deep-dive on Effect and
-  ref mechanics. Does NOT trigger for state shape and sharing across
-  components (use react-state-management) or performance/memoization (use
+  timers, third-party widgets), the dependency array, `useEffectEvent`, and
+  custom hooks. Triggers when writing or debugging `useEffect`, getting
+  `exhaustive-deps` lint warnings, hitting infinite re-render loops, Effects
+  firing twice in dev (StrictMode), needing a mutable value that doesn't
+  trigger re-renders, accessing a DOM node, reading the latest prop or state
+  inside an Effect without making it reactive, refactoring repeated
+  `useState`+`useEffect` into a custom hook, deriving state in an Effect, or
+  resetting state on prop change with an Effect. Does NOT trigger for
+  resilience principles (use react-resilient-components), state shape and
+  sharing (use react-state-management), or performance/memoization (use
   react-performance-best-practices).
 license: CC-BY-4.0
 metadata:
