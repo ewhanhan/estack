@@ -62,7 +62,9 @@ A third-party plugin, listed in `upstream/marketplaces.json`, is a cross-marketp
 
 `vp check` skips `upstream/`, `skills/`, and `experimental/` on purpose. Formatting them rewrites shipped content and breaks the upstream lock hashes. `vp test` skips them too, because skill folders can ship test files that belong to other projects. `vp run test:skills` runs the Python tests of the skills' scripts and skips `evals/`. Put a new one in `tests/<skill>/`, because `skills add` copies everything in a skill's folder to the user. It needs `uv`, which installs the packages that `uv.lock` pins. When a tested script needs a package, add it to the `dev` group in `pyproject.toml` and run `uv lock`. The formatter also skips `.claude-plugin/*.json`, because gen writes those manifests in `JSON.stringify` layout and `vp run gen --check` compares bytes.
 
-Before you commit, run `vp check`, `vp test`, `vp run check-skills`, and `vp run gen --check`. If you changed a skill's Python script, also run `vp run test:skills`.
+`vp run lint:skills` checks the skills' Python scripts, their tests, and the graders in `evals/` with Ruff and ty. Almost every rule is on, as in the author's other Python projects, and `pyproject.toml` says why each exception exists. Fix a layout finding with `uv run --locked ruff format`. A new script without a `.py` extension has to be named in `pyproject.toml`, or nothing checks it.
+
+Before you commit, run `vp check`, `vp test`, `vp run check-skills`, and `vp run gen --check`. If you changed a skill's Python script, also run `vp run lint:skills` and `vp run test:skills`.
 
 After you change the layout, package.json, or what gen writes, also run `vp run test:install`. It installs a snapshot of the working tree through all three install routes and takes a few minutes. `install-test.yml` runs the same test on pull requests and pushes that change what people install.
 

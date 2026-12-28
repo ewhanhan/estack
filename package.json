@@ -22,6 +22,7 @@
     "check-skills": "vpx scripts/check-skills.ts",
     "test": "vp test",
     "test:skills": "uv run --locked pytest",
+    "lint:skills": "uv run --locked ruff check && uv run --locked ruff format --check && uv run --locked ty check",
     "test:install": "vpx scripts/test-install.ts",
     "check": "vp check"
   },

@@ -58,3 +58,5 @@ jobs:
           SCRIPT_PYTHON="$(uv python find --no-project 3.9)" vp run test:skills
 
       - name: Lint and type-check the skills' scripts
+        if: ${{ !cancelled() && steps.uv.outcome == 'success' }}
+        run: vp run lint:skills
