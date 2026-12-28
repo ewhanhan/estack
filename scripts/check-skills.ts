@@ -16,7 +16,9 @@ no other, sets metadata.internal to "true", which keeps it out of
 
 Each relative Markdown link must point at a file in the same skill. A SKILL.md
 over 500 lines, or a Markdown file over 40000 characters, gets a warning,
-which does not fail the check. Files in a skill's evals/ are not checked.
+which does not fail the check. A test file, such as test_*.py or *.test.ts,
+fails it unless it is in assets/, because installs copy the skill's folder.
+Files in a skill's evals/ are not checked.
 Needs no network and no upstream install, so it runs on a fresh clone.
 
 Options:

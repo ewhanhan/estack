@@ -9,6 +9,9 @@ const INLINE_CODE = /`[^`\n]+`/gu;
 const LINK = /\]\((?:<(?<angle>[^<>\n]*)>|(?<plain>[^\s()]+(?:\([^\s()]*\)[^\s()]*)*))/gu;
 const URL_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
 
+const TEST_NAME = /^(?:test_.*|.*_test|conftest)\.py$|\.(?:test|spec)\.[cm]?[jt]sx?$/u;
+const MAY_HOLD_TESTS = /^(?:evals|assets)\//u;
+
 const withoutCode = (markdown: string) => {
   let open = "";
 
@@ -45,6 +48,13 @@ const checkSkill = async (root: string, skill: string) => {
 
   const files = entries.filter((file) => file.endsWith(".md") && !file.startsWith("evals/"));
 
+  const strayTests = entries
+    .filter((file) => TEST_NAME.test(path.basename(file)) && !MAY_HOLD_TESTS.test(file))
+    .map(
+      (file) =>
+        `${path.join(skill, file)}: tests ship with the skill; move it to tests/${path.basename(skill)}/`,
+    );
+
   const reports = await Promise.all(
     files.map(async (file) => {
       const text = await readFile(path.join(root, skill, file), "utf-8");
@@ -76,15 +86,16 @@ const checkSkill = async (root: string, skill: string) => {
   );
 
   return {
-    errors: reports.flatMap((r) => r.errors),
+    errors: [...strayTests, ...reports.flatMap((r) => r.errors)],
     warnings: reports.flatMap((r) => r.warnings),
   };
 };
 
 /**
- * Checks the Markdown of every skill in `dir`, except its `evals/`, whose sample inputs may be broken or large on
- * purpose.
+ * Checks the files of every skill in `dir`, except its `evals/`, whose sample inputs may be broken or large on purpose.
  *
+ * - A test must stay out of the skill's folder, because installs copy all of it. `assets/` may hold example tests for
+ *   users.
  * - A relative link must point at a file in the same skill, because installs copy one skill folder at a time.
  * - A SKILL.md should stay under 500 lines, as https://agentskills.io/specification#progressive-disclosure recommends.
  * - A Markdown file should stay under 40,000 characters. Agents cap what a tool call returns, so a longer file can

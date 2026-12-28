@@ -75,9 +75,35 @@ describe(checkContent, () => {
     expect(report.errors).toStrictEqual(["skills/vet/SKILL.md: after.md does not exist"]);
   });
 
+  it.each([
+    "scripts/test_score.py",
+    "scripts/score_test.py",
+    "tests/conftest.py",
+    "scripts/score.test.ts",
+    "scripts/score.spec.mjs",
+    "test_score.py",
+  ])("refuses the test file %s, because installs copy it", async (file) => {
+    const report = await check({ [`skills/vet/${file}`]: "" });
+
+    expect(report.errors).toStrictEqual([
+      `skills/vet/${file}: tests ship with the skill; move it to tests/vet/`,
+    ]);
+  });
+
+  it.each([
+    ["a script whose name only resembles a test", "scripts/latest_scores.py"],
+    ["a page about tests", "references/test_plan.md"],
+    ["an example test for users", "assets/test_example.py"],
+  ])("accepts %s", async (_case, file) => {
+    const report = await check({ [`skills/vet/${file}`]: "" });
+
+    expect(report).toStrictEqual({ errors: [], warnings: [] });
+  });
+
   it("leaves eval cases alone", async () => {
     const report = await check({
       "skills/vet/evals/files/a.md": `[a](gone.md)${"x".repeat(40_001)}`,
+      "skills/vet/evals/files/tests/test_a.py": "",
     });
 
     expect(report).toStrictEqual({ errors: [], warnings: [] });
