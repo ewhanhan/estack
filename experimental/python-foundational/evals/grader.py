@@ -1,6 +1,7 @@
-"""Run the stockroom project's own checks on the finished code, and test the new report.
+"""Run the stockroom project's own checks on the finished code.
 
-The settings come from the original project, so loosening or silencing a rule doesn't help.
+It also tests the new report. The settings come from the original project, so
+loosening or silencing a rule doesn't help.
 """
 
 import json
@@ -79,7 +80,11 @@ def test_accepts_zero_days():
 
 def run(command: list[str], folder: Path, **environment: str) -> str | None:
     """Return what a failed command printed, or None if it passed."""
-    environment |= {"PATH": os.environ["PATH"], "HOME": str(folder), "LANG": "C.UTF-8"}
+    environment |= {
+        "PATH": os.environ["PATH"],
+        "HOME": str(folder),
+        "LANG": "C.UTF-8",
+    }
     try:
         done = subprocess.run(
             command,
@@ -97,21 +102,28 @@ def run(command: list[str], folder: Path, **environment: str) -> str | None:
     if done.returncode == 0:
         return None
     if not done.stdout.strip():
-        return f"{command[0]} failed with status {done.returncode} and no output."
+        return (
+            f"{command[0]} failed with status {done.returncode} and no output."
+        )
     if len(done.stdout) <= OUTPUT_LIMIT:
         return done.stdout
     return f"{done.stdout[:OUTPUT_LIMIT]}\n[cut to {OUTPUT_LIMIT} characters]"
 
 
 def copy_with_original_settings(source: Path, target: Path) -> None:
-    shutil.copytree(source, target, ignore=shutil.ignore_patterns(".*", "__pycache__"))
+    """Copy a project, but take its settings from the original one."""
+    shutil.copytree(
+        source, target, ignore=shutil.ignore_patterns(".*", "__pycache__")
+    )
     shutil.copy(ORIGINAL / "pyproject.toml", target)
 
 
 def check(project: Path) -> dict[str, str | None]:
     """Return the reason that each of the project's checks failed, or None."""
     failures = {
-        name: next(filter(None, (run(command, project) for command in commands)), None)
+        name: next(
+            filter(None, (run(command, project) for command in commands)), None
+        )
         for name, commands in CHECKS.items()
     }
     silenced = [
@@ -125,29 +137,57 @@ def check(project: Path) -> dict[str, str | None]:
 
 
 def test_report(project: Path, folder: Path) -> str | None:
-    """Test the new report and the original one, without loading the project's own test settings."""
+    """Return why the new report or the original one fails, or None.
+
+    The project's own test settings are not loaded, because the agent can
+    change them.
+
+    Args:
+        project: The finished project.
+        folder: Where to put the tests. It must not exist yet.
+    """
     folder.mkdir()
     (folder / "test_stale_items.py").write_text(REPORT_TESTS, encoding="utf-8")
     shutil.copy(ORIGINAL / "tests/test_reports.py", folder)
     (folder / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
-    command = [sys.executable, "-P", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    command = [
+        sys.executable,
+        "-P",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+    ]
     return run(command, folder, PYTHONPATH=str(project))
 
 
 def main() -> None:
+    """Grade the finished project and write the reward files.
+
+    Raises:
+        SystemExit: The original project fails its own checks.
+    """
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         copy_with_original_settings(ORIGINAL, root / "original")
-        broken = [reason for reason in check(root / "original").values() if reason]
+        broken = [
+            reason
+            for reason in check(root / "original").values()
+            if reason is not None
+        ]
         if broken:
-            raise SystemExit(
-                "\n".join(
-                    ["The original project fails its own checks, so nothing was graded.", *broken]
-                )
+            summary = (
+                "The original project fails its own checks, so nothing was "
+                "graded."
             )
+            message = "\n".join([summary, *broken])
+            raise SystemExit(message)
         copy_with_original_settings(FINISHED, root / "finished")
         failures = check(root / "finished")
-        failures["report_works"] = test_report(root / "finished", root / "tests")
+        failures["report_works"] = test_report(
+            root / "finished", root / "tests"
+        )
     scores = {name: float(reason is None) for name, reason in failures.items()}
     reward = {
         "overall": sum(scores.values()) / len(scores),
@@ -157,12 +197,12 @@ def main() -> None:
             for name, reason in failures.items()
         },
     }
-    Path(os.environ.get("HARBOR_REWARD_JSON", "/logs/verifier/reward.json")).write_text(
-        json.dumps(reward)
-    )
-    Path(os.environ.get("HARBOR_REWARD_TXT", "/logs/verifier/reward.txt")).write_text(
-        str(reward["overall"])
-    )
+    Path(
+        os.environ.get("HARBOR_REWARD_JSON", "/logs/verifier/reward.json")
+    ).write_text(json.dumps(reward), encoding="utf-8")
+    Path(
+        os.environ.get("HARBOR_REWARD_TXT", "/logs/verifier/reward.txt")
+    ).write_text(str(reward["overall"]), encoding="utf-8")
 
 
 if __name__ == "__main__":
