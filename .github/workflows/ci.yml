@@ -51,6 +51,10 @@ jobs:
           require-checksums: true
           enable-cache: false
 
-      - name: Run the Python tests that skills ship
+      - name: Run the Python tests of the skills' scripts
         if: ${{ !cancelled() && steps.uv.outcome == 'success' }}
-        run: vp run test:skills
+        run: |
+          uv python install 3.9
+          SCRIPT_PYTHON="$(uv python find --no-project 3.9)" vp run test:skills
+
+      - name: Lint and type-check the skills' scripts

@@ -21,7 +21,7 @@
     "update-upstream": "vpx scripts/update-upstream.ts",
     "check-skills": "vpx scripts/check-skills.ts",
     "test": "vp test",
-    "test:skills": "uv run --no-project --python 3.12 --with 'pytest>=9,<10' --with-requirements skills/agentic-legibility/scripts/score_repo.py python -B -m pytest -q -p no:cacheprovider --ignore-glob='*/evals' skills experimental",
+    "test:skills": "uv run --locked pytest",
     "test:install": "vpx scripts/test-install.ts",
     "check": "vp check"
   },
