@@ -67,3 +67,5 @@ Before you commit, run `vp check`, `vp test`, `vp run check-skills`, and `vp run
 After you change the layout, package.json, or what gen writes, also run `vp run test:install`. It installs a snapshot of the working tree through all three install routes and takes a few minutes. `install-test.yml` runs the same test on pull requests and pushes that change what people install.
 
 `live-install-test.yml` runs `vp run test:install --live` every day. It installs what GitHub serves with the latest skills CLI and Claude Code, so it finds breakage that no commit here caused. When it fails and `install-test.yml` passes, look for a new release of one of those clients first.
+
+Dependabot updates the npm packages each week, except the ones it can't. It skips every `npm:` alias, which leaves out `vite`, `typescript`, and `@typescript/native`. It ignores `vite-plus`, because that version must move together with the `vite` alias: run `vp migrate` to update both. The Claude Code version in `.github/actions/test-install/action.yml` is also updated by hand.
