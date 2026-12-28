@@ -204,6 +204,12 @@ AFTER = (
             id="follow-takes-that-many-more-lines",
         ),
         pytest.param(
+            ["--add", "beta two", "--follow", "9"],
+            "alpha\n    beta\n    beta two\n    added one\n    added two\n"
+            "gamma\ndelta\n",
+            id="follow-stops-at-an-unchanged-line",
+        ),
+        pytest.param(
             ["--add", "added one", "--block"],
             "alpha\n    beta two\n    added one\n    added two\ngamma\ndelta\n",
             id="block-takes-the-whole-run-and-no-other",

@@ -32,8 +32,9 @@ Selectors (SEL, repeatable; a change line is taken when any selector takes it):
                 (give stage the range in the hunk's 'show' header as --lines)
   --all         every change line, plus mode changes and empty-file adds or
                 deletes
-  --follow N    after each line the selector before it matched, also take the
-                next N change lines of the same sign (after --add/--del/--regex)
+  --follow N    after each line the selector before it matched, also take up to
+                N lines right below it with the same sign; it stops at the
+                first other line (after --add/--del/--regex)
   --block       widen the selector before it to whole runs of adjacent change
                 lines, e.g. both sides of a replaced line (after
                 --add/--del/--regex)
@@ -553,7 +554,7 @@ class PrefixSelector:
     Attributes:
         sign: Whether it takes added or deleted lines.
         text: The text the line starts with, before or after its indentation.
-        follow: How many change lines of the same sign to take after each match.
+        follow: The most lines of the same sign to take right below each match.
         block: Whether to widen each match to its whole run of change lines.
     """
 
@@ -581,7 +582,7 @@ class RegexSelector:
 
     Attributes:
         pattern: The regex, searched for in the line with its +/- sign.
-        follow: How many change lines of the same sign to take after each match.
+        follow: The most lines of the same sign to take right below each match.
         block: Whether to widen each match to its whole run of change lines.
     """
 
@@ -3305,7 +3306,7 @@ def add_selector_options(
         type=int,
         metavar="N",
         default=argparse.SUPPRESS,
-        help="also take the next N same-sign change lines",
+        help="also take up to N lines right below with the same sign",
     )
     group.add_argument(
         "--block",

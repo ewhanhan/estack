@@ -191,7 +191,7 @@ Selectors (repeat them to take several slices in one call; the full list is in `
 
 - `--lines A-B` takes the change lines at working-file lines A..B as `show` numbers them, and is the most precise choice for a whole function. A deleted line carries the number of the line it sat above, so a range over a replaced line takes both sides.
 - For a whole hunk, give `--lines` the range in its `show` header (`[hunk 2] lines 7-13` → `--lines 7-13`). `stage` refuses `--hunk`, because each stage renumbers the hunks left.
-- `--add TEXT` / `--del TEXT` take added / deleted lines starting with TEXT, indentation ignored. The flag supplies the sign: `--del old_call`, not `--del '-old_call'`. Add `--block` to take both sides of a replaced line (`--add new_call --block` for a rename), or `--follow N` for the next N lines of the same sign -- but `--follow` runs on into any code added right after, so prefer `--lines` for a function.
+- `--add TEXT` / `--del TEXT` take added / deleted lines starting with TEXT, indentation ignored. The flag supplies the sign: `--del old_call`, not `--del '-old_call'`. Add `--block` to take both sides of a replaced line (`--add new_call --block` for a rename), or `--follow N` for up to N lines right below with the same sign. `--follow` stops at the first unchanged line, so it can miss the rest of a function, and it runs on into any code added right after. Prefer `--lines` for a function.
 - `--regex RE` matches the line with its `+`/`-` sign; `--all` takes every change, mode changes included.
 - A value that starts with `-` needs the `=` form: `--del=-x`.
 
