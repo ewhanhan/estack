@@ -40,3 +40,17 @@ jobs:
       - name: Check generated catalogs
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: vp run gen --check
+
+      # https://docs.astral.sh/uv/guides/integration/github/
+      - name: Set up uv
+        id: uv
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: false
+
+      - name: Run the Python tests that skills ship
+        if: ${{ !cancelled() && steps.uv.outcome == 'success' }}
+        run: vp run test:skills
