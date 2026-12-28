@@ -48,4 +48,4 @@ Trials on 27 December 2026, with Opus 5.6 agents and no judge:
 
 - The line numbers in `files/review.md` have to match the files in `environment/history/invoice-export`. Its headings have to match `COMMENTS` in `grader.py`.
 - `grader.py` runs for every case in `evals.json`, but it only knows this one. Before you add a case that asks for a fix, make it choose by the case's ID.
-- The test answers for `grader.py` are in estack's `docs/evals/address-review`. Run them again after a change.
+- The test answers for `grader.py` are in estack's `tests/address-review/grader`. Run them again after a change.

@@ -13,7 +13,8 @@
     "url": "git+https://github.com/ewhanhan/estack.git"
   },
   "files": [
-    "skills"
+    "skills",
+    "!skills/*/evals"
   ],
   "type": "module",
   "scripts": {

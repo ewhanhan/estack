@@ -54,7 +54,7 @@ Run `skills` commands in `upstream/` as `vp exec skills`. This uses the CLI vers
 | Remove a third-party skill                  | `vp exec skills remove <skill> -y` in `upstream/`, then `vp run gen`                         |
 | Move third-party skills to their latest commit | `vp run update-upstream`; add skill names or `--source <owner/repo>` to update fewer  |
 | Add or change an own skill                  | Edit `skills/<name>/SKILL.md`, or `experimental/<name>/SKILL.md` for a trial skill, then `vp run check-skills` and `vp run gen`    |
-| Make an experimental skill stable           | `git mv experimental/<name> skills/<name>`, remove `metadata.internal`, update its path in `docs/evals/`, then `vp run check-skills` and `vp run gen` |
+| Make an experimental skill stable           | `git mv experimental/<name> skills/<name>`, remove `metadata.internal`, then `vp run check-skills` and `vp run gen` |
 | Add a third-party plugin                    | Add its marketplace and the plugin to `upstream/marketplaces.json`, run `vp run gen`, then add the marketplace's `claude plugin marketplace add` line to the README install steps |
 
 `vp run gen` owns `.claude-plugin/marketplace.json`, `plugins/estack-pack/.claude-plugin/plugin.json`, the `skills` field in `package.json`, the skill table between the README markers, and the `LICENSE` copies in `skills/` and `experimental/`. That includes the marketplace's `allowCrossMarketplaceDependenciesOn` list, which gen derives from `upstream/marketplaces.json`. Do not edit them by hand.
@@ -72,6 +72,18 @@ A third-party plugin, listed in `upstream/marketplaces.json`, is a cross-marketp
 `vp check` skips `upstream/`, `skills/`, and `experimental/` on purpose. Formatting them rewrites shipped content and breaks the upstream lock hashes. `vp test` skips them too, because skill folders can ship test files that belong to other projects. `vp run test:skills` runs the Python tests of the skills' scripts and skips `evals/`. Put a new one in `tests/<skill>/`, because `skills add` copies everything in a skill's folder to the user. It needs `uv`, which installs the packages that `uv.lock` pins. When a tested script needs a package, add it to the `dev` group in `pyproject.toml` and run `uv lock`. The formatter also skips `.claude-plugin/*.json`, because gen writes those manifests in `JSON.stringify` layout and `vp run gen --check` compares bytes.
 
 `vp run lint:skills` checks the skills' Python scripts, their tests, and the graders in `evals/` with Ruff and ty. Almost every rule is on, as in the author's other Python projects, and `pyproject.toml` says why each exception exists. Fix a layout finding with `uv run --locked ruff format`. A new script without a `.py` extension has to be named in `pyproject.toml`, or nothing checks it. Any new script that runs with plain `python3` also has to be listed under `[tool.mypy]` there, which finds uses of the standard library that Python 3.9 doesn't have.
+
+A skill's eval cases, fixtures, grader, and notes live in its `evals/` folder. SkillEvaluator's strict check rejects names it doesn't know there, so put notes in `EVAL.md`. `skills add` and the plugins install `evals/` with the skill, and only the `files` list in `package.json` leaves it out, so keep private text out of it. When an agent takes a case by hand, give it a copy of the skill without `evals/`, because that folder has the answers.
+
+A `grader.py` has its own tests in `tests/<skill>/grader/`. `controls.toml` lists prepared answers and the scores they should get, and the script that makes each answer is in the folder named after its case. `nothing` has no script. Run them after you change a grader, a case, or its files, and before you pay for a run. You need Docker, but no model or API key. From a Magi checkout next to estack:
+
+```sh
+skill=experimental/address-review
+uv run --locked --no-env-file --group live python -m magi.cli.live check-grader \
+  "../estack/$skill" --controls "../estack/tests/$(basename "$skill")/grader/controls.toml"
+```
+
+Magi's `docs/guides/testing-graders.md` explains the results.
 
 Before you commit, run `vp check`, `vp test`, `vp run check-skills`, and `vp run gen --check`. If you changed a skill's Python script, also run `vp run lint:skills` and `vp run test:skills`.
 
