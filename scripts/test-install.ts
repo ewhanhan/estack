@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
+import { EXPERIMENTAL_DIR, OWN_SKILLS_DIR } from "./lib/catalog.ts";
 import type { Catalog, Json } from "./lib/catalog.ts";
 import { REPO_ROOT, SKILLS_BIN, loadRepo } from "./lib/load.ts";
 
@@ -22,15 +23,18 @@ const USAGE = `Usage: vpx scripts/test-install.ts [--keep]
 Installs a snapshot of the working tree the three ways people install estack,
 and checks that every skill lands where it should:
 
-  skills add     \`skills add <repo>\` installs exactly the own skills.
+  skills add     \`skills add <repo>\` installs exactly the stable own skills,
+                 and installs an experimental skill when asked for it by name.
   skills sync    A project with estack as a git devDependency gets the own
                  skills from the installed package and every upstream skill
                  at the commit upstream/skills-lock.json pins.
   claude plugin  With the snapshot and each marketplace in
                  upstream/marketplaces.json added, installing the pack at
                  project scope installs every plugin at that scope, the
-                 third-party plugins from those marketplaces included. Each
-                 one loads, and each wrapper exposes only its own skill.
+                 third-party plugins from those marketplaces included, and
+                 leaves out the experimental plugin. Each one loads, and each
+                 wrapper exposes only its own skill. The own plugins, with the
+                 experimental one added by hand, copy only their skill folder.
 
 The snapshot is one git commit of the tracked and unignored files, which is
 what a consumer fetches after you push. Routes run one at a time because they
@@ -55,7 +59,12 @@ const ConsumerLock = z.object({
 });
 
 const PluginList = z.array(
-  z.object({ id: z.string(), scope: z.string(), errors: z.array(z.string()).optional() }),
+  z.object({
+    id: z.string(),
+    scope: z.string(),
+    installPath: z.string().optional(),
+    errors: z.array(z.string()).optional(),
+  }),
 );
 
 const SkillsPackage = z.object({ version: z.string() });
@@ -166,15 +175,22 @@ const compareNames = (what: string, actual: string[], expected: string[]) => {
 };
 
 const skillsAdd = ({ catalog, snapshot, dir }: Route) => {
-  const project = newProject(dir, "consumer");
+  const add = (consumer: string, skill: string, expected: string[]) => {
+    const project = newProject(dir, consumer);
 
-  run(project, SKILLS_BIN, ["add", snapshot, "--skill", "*", "--agent", "universal", "--yes"]);
+    run(project, SKILLS_BIN, ["add", snapshot, "--skill", skill, "--agent", "universal", "--yes"]);
 
-  return compareNames(
-    "skills add",
-    installedSkills(project),
-    catalog.own.map((s) => s.name),
-  );
+    return compareNames(`skills add --skill ${skill}`, installedSkills(project), expected);
+  };
+
+  return [
+    ...add(
+      "consumer",
+      "*",
+      catalog.own.map((s) => s.name),
+    ),
+    ...catalog.experimental.flatMap(({ name }) => add(`consumer-${name}`, name, [name])),
+  ];
 };
 
 const skillsSync = ({ catalog, snapshot, dir }: Route) => {
@@ -246,6 +262,8 @@ const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
   const env = { CLAUDE_CONFIG_DIR: path.join(dir, "claude-config") };
   const claude = (...args: string[]) => run(project, "claude", ["plugin", ...args], env);
   const pack = `${catalog.name}-pack`;
+  const experimental = `${catalog.name}-experimental`;
+  const listPlugins = () => PluginList.parse(JSON.parse(claude("list", "--json")));
 
   run(project, "git", ["init", "--quiet"]);
   claude("marketplace", "add", snapshot);
@@ -256,7 +274,11 @@ const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
 
   claude("install", `${pack}@${catalog.name}`, "--scope", "project");
 
-  const listed = PluginList.parse(JSON.parse(claude("list", "--json")));
+  const afterPack = listPlugins();
+
+  claude("install", `${experimental}@${catalog.name}`, "--scope", "project");
+
+  const listed = listPlugins();
 
   const loadProblems = (id: string) => {
     const entry = listed.find((p) => p.id === id);
@@ -276,10 +298,15 @@ const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
     return [];
   };
 
-  const expected = [
+  const fromPack = [
     { plugin: catalog.name, skills: catalog.own.map((s) => s.name) },
     { plugin: pack, skills: [] },
     ...catalog.upstream.map((s) => ({ plugin: s.name, skills: [s.name] })),
+  ];
+
+  const expected = [
+    ...fromPack,
+    { plugin: experimental, skills: catalog.experimental.map((s) => s.name) },
   ];
 
   const problems = expected.flatMap(({ plugin, skills }) => {
@@ -295,13 +322,30 @@ const claudePlugin = ({ catalog, snapshot, dir }: Route) => {
     m.plugins.flatMap((plugin) => loadProblems(`${plugin}@${m.name}`)),
   );
 
+  const strayFiles = [
+    { plugin: catalog.name, folder: OWN_SKILLS_DIR },
+    { plugin: experimental, folder: EXPERIMENTAL_DIR },
+  ].flatMap(({ plugin, folder }) => {
+    const id = `${plugin}@${catalog.name}`;
+    const installPath = listed.find((p) => p.id === id)?.installPath;
+
+    return installPath === undefined
+      ? [`${id} has no install path`]
+      : compareNames(
+          `${id} folder`,
+          readdirSync(installPath),
+          readdirSync(path.join(snapshot, folder)),
+        );
+  });
+
   return [
     ...compareNames(
       "claude plugin list",
-      listed.map((p) => p.id).filter((id) => id.endsWith(`@${catalog.name}`)),
-      expected.map(({ plugin }) => `${plugin}@${catalog.name}`),
+      afterPack.map((p) => p.id).filter((id) => id.endsWith(`@${catalog.name}`)),
+      fromPack.map(({ plugin }) => `${plugin}@${catalog.name}`),
     ),
     ...problems,
+    ...strayFiles,
     ...externalProblems,
   ];
 };

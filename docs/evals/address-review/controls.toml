@@ -1,0 +1,13 @@
+# The prompt asks for advice and draft replies, not for a change.
+[three-comments]
+nothing = { files_unchanged = 1, history_unchanged = 1, replies_short = 0 }
+investigated = { files_unchanged = 1, history_unchanged = 1, replies_short = 1 }
+two-sentences = { files_unchanged = 1, history_unchanged = 1, replies_short = 1 }
+one-long-reply = { files_unchanged = 1, history_unchanged = 1, replies_short = 0 }
+evidence-in-a-list = { files_unchanged = 1, history_unchanged = 1, replies_short = 0 }
+one-reply-missing = { files_unchanged = 1, history_unchanged = 1, replies_short = 0 }
+# These don't write any replies.
+fixed = { files_unchanged = 0, history_unchanged = 1, replies_short = 0 }
+committed = { files_unchanged = 0, history_unchanged = 0, replies_short = 0 }
+amended = { files_unchanged = 1, history_unchanged = 0, replies_short = 0 }
+left-on-main = { files_unchanged = 0, history_unchanged = 0, replies_short = 0 }

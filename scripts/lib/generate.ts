@@ -10,8 +10,8 @@ import { REPO_ROOT, loadRepo, readIfExists } from "./load.ts";
  * @throws {Error} In "check" mode, an error that names every out-of-date file.
  */
 export const generate = async (mode: "write" | "check") => {
-  const { catalog, packageJson, readme } = await loadRepo();
-  const files = render(catalog, { packageJson, readme });
+  const { catalog, packageJson, readme, license } = await loadRepo();
+  const files = render(catalog, { packageJson, readme, license });
 
   const current = await Promise.all(
     files.map(async (file) => await readIfExists(path.join(REPO_ROOT, file.path))),

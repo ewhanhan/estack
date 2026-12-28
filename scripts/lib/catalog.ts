@@ -4,7 +4,7 @@ export interface RepoSlug {
   repo: string;
 }
 
-/** A skill authored in this repo, in `skills/<name>/`. */
+/** A skill authored in this repo, in `skills/<name>/` or `experimental/<name>/`. */
 export interface OwnSkill {
   name: string;
   description: string;
@@ -39,7 +39,12 @@ export type Json = string | number | boolean | null | Json[] | { [key: string]: 
 export interface Catalog {
   name: string;
   repo: RepoSlug;
+  /** The SPDX expression from package.json. */
+  license: string;
+  /** The stable skills, in {@link OWN_SKILLS_DIR}. */
   own: OwnSkill[];
+  /** The trial skills, in {@link EXPERIMENTAL_DIR}. */
+  experimental: OwnSkill[];
   upstream: UpstreamSkill[];
   marketplaces: ExternalMarketplace[];
 }
@@ -60,6 +65,12 @@ const collator = new Intl.Collator("en");
  * project gets the own skills of the estack version it installed.
  */
 export const OWN_SKILLS_DIR = "skills";
+
+/**
+ * Where trial skills live. WARNING: keep this folder outside `skills/`: the skills CLI searches `skills/.experimental`
+ * too, so `skills add --skill '*'` would install the trial skills there with the stable ones.
+ */
+export const EXPERIMENTAL_DIR = "experimental";
 
 const json = (value: Json) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -93,14 +104,24 @@ const pluginSource = (s: UpstreamSkill) => {
     : { source: "git-subdir", url: repoUrl, path: s.dir, sha: s.commit };
 };
 
-const readmeTable = ({ name, own, upstream }: Catalog) => {
-  const ownRows = own
-    .toSorted(byName)
-    .map(
-      (s) =>
-        `| [${s.name}](./${OWN_SKILLS_DIR}/${s.name}) | ${tableCell(firstSentence(s.description))} |`,
-    );
+const folderPlugin = ({
+  name,
+  description,
+  license,
+  dir,
+}: {
+  name: string;
+  description: string;
+  license: string;
+  dir: string;
+}) => ({ name, description, license, source: `./${dir}`, strict: false, skills: ["./"] });
 
+const ownRows = (dir: string, skills: OwnSkill[]) =>
+  skills
+    .toSorted(byName)
+    .map((s) => `| [${s.name}](./${dir}/${s.name}) | ${tableCell(firstSentence(s.description))} |`);
+
+const readmeTable = ({ name, own, experimental, upstream }: Catalog) => {
   const upstreamRows = upstream.toSorted(byName).map((s) => {
     const repo = `https://github.com/${s.source}`;
 
@@ -112,7 +133,13 @@ const readmeTable = ({ name, own, upstream }: Catalog) => {
     "",
     "| Skill | Description |",
     "| --- | --- |",
-    ...ownRows,
+    ...ownRows(OWN_SKILLS_DIR, own),
+    "",
+    "### Experimental",
+    "",
+    "| Skill | Description |",
+    "| --- | --- |",
+    ...ownRows(EXPERIMENTAL_DIR, experimental),
     "",
     "### Curated",
     "",
@@ -136,28 +163,33 @@ const replaceBlock = (readme: string, block: string) => {
 /**
  * Renders every file derived from the catalog:
  *
- * - `.claude-plugin/marketplace.json` lists the content plugin, the pack plugin, and one wrapper plugin per upstream
- *   skill, named after the skill. A wrapper checks out only the skill's folder at the locked commit, so it cannot pick
+ * - `.claude-plugin/marketplace.json` lists the content plugin, the experimental plugin, the pack plugin, and one
+ *   wrapper plugin per upstream skill, named after the skill. The content and experimental plugins are rooted at their
+ *   skill folders, so an install copies those skills and not the rest of this repo. The experimental plugin stays
+ *   listed when it has no skills, because Claude Code stops loading an installed plugin that its marketplace no longer
+ *   lists. A wrapper checks out only the skill's folder at the locked commit, so it cannot pick
  *   up sibling skills or clash with a plugin manifest the source repo ships. When the catalog names external
  *   marketplaces, `allowCrossMarketplaceDependenciesOn` lists them; Claude Code installs a dependency from another
  *   marketplace only when the root marketplace allows it.
  * - The pack plugin's `plugin.json` depends on the content plugin, every wrapper, and each external plugin as
  *   `plugin@marketplace`, so one install brings them all in at the scope the user picked. An external plugin keeps its
- *   own id and comes from its own marketplace.
+ *   own id and comes from its own marketplace. The pack leaves the experimental plugin out, so trial skills are opt-in.
  * - `package.json` gets a `skills` field that pins each upstream skill to its locked commit. `skills sync` reads it in
  *   a project that depends on this package, and links the own skills from the package itself. External plugins stay
  *   out of it, and out of the README table, because those list skills only.
  * - `README.md` gets the skill table between its `<!-- skills:start -->` and `<!-- skills:end -->` markers.
+ * - Each own skill folder gets a copy of `LICENSE`, because its plugin ships nothing from outside the folder.
  *
- * @param current - The hand-written package.json and README.md that the generated parts go into.
+ * @param current - The hand-written package.json and README.md that the generated parts go into, and the LICENSE text.
  * @throws {Error} When two plugins or two skills share a name, or the README lacks its markers. Plugin names clash
  *   across marketplaces too, because Claude Code prefixes each skill with its plugin name alone.
  */
 export const render = (
   catalog: Catalog,
-  current: { packageJson: { [field: string]: Json }; readme: string },
+  current: { packageJson: { [field: string]: Json }; readme: string; license: string },
 ) => {
-  const { name, repo } = catalog;
+  const { name, repo, license } = catalog;
+  const experimental = `${name}-experimental`;
   const pack = `${name}-pack`;
   const upstream = catalog.upstream.toSorted(byName);
 
@@ -175,6 +207,7 @@ export const render = (
 
   const pluginClash = firstDuplicate([
     name,
+    experimental,
     pack,
     ...upstream.map((s) => s.name),
     ...externalPlugins.map((p) => p.plugin),
@@ -184,11 +217,13 @@ export const render = (
     throw new Error(`plugin name ${pluginClash} is used twice`);
   }
 
-  const skillClash = firstDuplicate([...catalog.own, ...upstream].map((s) => s.name));
+  const skillClash = firstDuplicate(
+    [...catalog.own, ...catalog.experimental, ...upstream].map((s) => s.name),
+  );
 
   if (skillClash !== undefined) {
     throw new Error(
-      `skill ${skillClash} is both an own skill and an upstream pick; \`skills sync\` installs neither`,
+      `skill name ${skillClash} is used twice across ${OWN_SKILLS_DIR}/, ${EXPERIMENTAL_DIR}/, and the upstream picks`,
     );
   }
 
@@ -200,13 +235,21 @@ export const render = (
     .toSorted((a, b) => collator.compare(a, b));
 
   const owner = { name: repo.owner };
+  const slug = `${repo.owner}/${repo.repo}`;
 
   const plugins = [
-    {
+    folderPlugin({
       name,
-      description: `Skills authored in ${repo.owner}/${repo.repo}`,
-      source: "./",
-    },
+      license,
+      description: `Skills authored in ${slug}`,
+      dir: OWN_SKILLS_DIR,
+    }),
+    folderPlugin({
+      license,
+      name: experimental,
+      description: `Trial skills from ${slug} that may change or go away`,
+      dir: EXPERIMENTAL_DIR,
+    }),
     { name: pack, description: packDescription, source: `./${packDir}` },
     ...wrappers,
   ];
@@ -241,5 +284,7 @@ export const render = (
     { path: `${packDir}/.claude-plugin/plugin.json`, content: json(packPlugin) },
     { path: "package.json", content: json({ ...current.packageJson, skills: skillsField }) },
     { path: "README.md", content: replaceBlock(current.readme, readmeTable(catalog)) },
+    { path: `${OWN_SKILLS_DIR}/LICENSE`, content: current.license },
+    { path: `${EXPERIMENTAL_DIR}/LICENSE`, content: current.license },
   ] satisfies GeneratedFile[];
 };

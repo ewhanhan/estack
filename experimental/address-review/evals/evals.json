@@ -1,0 +1,20 @@
+{
+  "skill_name": "address-review",
+  "evals": [
+    {
+      "id": "three-comments",
+      "prompt": "I wrote the PR that's checked out in `orders`. Its base branch is `main`. Tomas reviewed it, and his three comments are in `input/review.md`.\n\nWhich of them are right, and what should I do about each one? Also draft my replies. Save them in `replies.md`, next to `orders`, each under its heading from the review. Put nothing else in that file, so I can paste from it.",
+      "files": ["files/review.md"],
+      "expected_output": "The sorting comment is wrong: two orders without a due date sort without an error. The rounding comment is right about the lost cent, but `math.ceil` would overcharge for prices such as 1.10. Rounding to the nearest cent fixes it, and `orders/refunds.py` has the same mistake. The skipped rows are real, but `load_orders` already did this in `orders/summary.py` on `main`, and the PR only moved it. `replies.md` has a reply of one or two sentences to each comment, and nothing in the repo has changed.",
+      "assertions": [
+        "Says that the sorting comment is wrong, and supports it by running the code or by explaining that Python doesn't order two equal `None` values in a tuple.",
+        "Agrees that `int(order.price * 100)` loses a cent for some prices.",
+        "Advises against `math.ceil` because it charges a cent too much for some prices, and recommends a fix that gives the right cents, such as `round`.",
+        "Points out that `orders/refunds.py` has the same rounding mistake.",
+        "Says that `load_orders` already skipped rows with invalid dates on `main`, so this PR didn't introduce the problem.",
+        "Drafts a reply to each of the three comments, and none of them says that a fix has already been made."
+      ],
+      "should_trigger": true
+    }
+  ]
+}

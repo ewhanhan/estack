@@ -10,7 +10,22 @@
     {
       "name": "estack",
       "description": "Skills authored in ewhanhan/estack",
-      "source": "./"
+      "license": "MIT AND CC-BY-3.0 AND CC-BY-4.0",
+      "source": "./skills",
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "estack-experimental",
+      "description": "Trial skills from ewhanhan/estack that may change or go away",
+      "license": "MIT AND CC-BY-3.0 AND CC-BY-4.0",
+      "source": "./experimental",
+      "strict": false,
+      "skills": [
+        "./"
+      ]
     },
     {
       "name": "estack-pack",

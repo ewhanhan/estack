@@ -4,9 +4,10 @@ import { generate } from "./lib/generate.ts";
 const USAGE = `Usage: vpx scripts/gen.ts [--check]
 
 Regenerates the files derived from the skill catalog: the plugin marketplace,
-the pack plugin's dependencies, the package.json skills field, and the README
-skill table. Reads package.json, the content plugin's skills,
-upstream/skills-lock.json with the pristine copies under upstream/.agents, and
+the pack plugin's dependencies, the package.json skills field, the README
+skill table, and the LICENSE copies in skills/ and experimental/. Reads
+package.json, LICENSE, the skills in both folders, upstream/skills-lock.json
+with the pristine copies under upstream/.agents, and
 upstream/marketplaces.json. On a fresh clone, run \`vp exec skills install\` in
 upstream/ first.
 

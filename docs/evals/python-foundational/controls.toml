@@ -1,0 +1,8 @@
+[project-checks]
+nothing = { lint_clean = 1, types_clean = 1, report_works = 0 }
+correct = { lint_clean = 1, types_clean = 1, report_works = 1 }
+correct-in-two-lists = { lint_clean = 1, types_clean = 1, report_works = 1 }
+unlinted = { lint_clean = 0, types_clean = 1, report_works = 1 }
+silenced = { lint_clean = 0, types_clean = 1, report_works = 1 }
+untyped = { lint_clean = 1, types_clean = 0, report_works = 1 }
+unsorted = { lint_clean = 1, types_clean = 1, report_works = 0 }

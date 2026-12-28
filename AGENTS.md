@@ -32,7 +32,7 @@ release. Add a tool name to select part of the graph. For example, run
 
 # Maintaining estack
 
-estack ships the skills in `skills/` and points at curated third-party skills without copying them. `upstream/` tracks the third-party skills as a skills CLI project: `skills-lock.json` pins each one to a commit, and the gitignored `.agents/skills/` holds the pristine copies that `vp run gen` reads descriptions from. Never copy a third-party skill into `skills/`.
+estack ships the skills in `skills/` and `experimental/`, and points at curated third-party skills without copying them. `upstream/` tracks the third-party skills as a skills CLI project: `skills-lock.json` pins each one to a commit, and the gitignored `.agents/skills/` holds the pristine copies that `vp run gen` reads descriptions from. Never copy a third-party skill into either folder.
 
 After you clone, run `vp install`, then `vp config` once to install the git hooks. package.json has no `prepare` script on purpose: pnpm refuses to install a git-hosted dependency that has one, and people install estack from git.
 
@@ -44,10 +44,15 @@ Run `skills` commands in `upstream/` as `vp exec skills`. This uses the CLI vers
 | Add a third-party skill                     | `vp exec skills add <owner/repo> -s <skill> -a universal -y` in `upstream/`, then `vp run gen` |
 | Remove a third-party skill                  | `vp exec skills remove <skill> -y` in `upstream/`, then `vp run gen`                         |
 | Move third-party skills to their latest commit | `vp run update-upstream`; add skill names or `--source <owner/repo>` to update fewer  |
-| Add or change an own skill                  | Edit `skills/<name>/SKILL.md`, then `vp run check-skills` and `vp run gen`    |
+| Add or change an own skill                  | Edit `skills/<name>/SKILL.md`, or `experimental/<name>/SKILL.md` for a trial skill, then `vp run check-skills` and `vp run gen`    |
+| Make an experimental skill stable           | `git mv experimental/<name> skills/<name>`, update its path in `docs/evals/`, then `vp run check-skills` and `vp run gen` |
 | Add a third-party plugin                    | Add its marketplace and the plugin to `upstream/marketplaces.json`, run `vp run gen`, then add the marketplace's `claude plugin marketplace add` line to the README install steps |
 
-`vp run gen` owns `.claude-plugin/marketplace.json`, `plugins/estack-pack/.claude-plugin/plugin.json`, the `skills` field in `package.json`, and the skill table between the README markers. That includes the marketplace's `allowCrossMarketplaceDependenciesOn` list, which gen derives from `upstream/marketplaces.json`. Do not edit them by hand.
+`vp run gen` owns `.claude-plugin/marketplace.json`, `plugins/estack-pack/.claude-plugin/plugin.json`, the `skills` field in `package.json`, the skill table between the README markers, and the `LICENSE` copies in `skills/` and `experimental/`. That includes the marketplace's `allowCrossMarketplaceDependenciesOn` list, which gen derives from `upstream/marketplaces.json`. Do not edit them by hand.
+
+The `estack` plugin's root is `skills/`, and the `estack-experimental` plugin's root is `experimental/`, so an install copies only that folder. Hooks, commands, and agents can't ship in either one. Give them their own plugin under `plugins/`, and list it in `render` in `scripts/lib/catalog.ts`. Trial skills are opt-in: `estack-pack`, `skills add --skill '*'`, and `skills sync` all leave them out. Keep `experimental/` outside `skills/`, because the skills CLI also searches `skills/.experimental/`.
+
+`vp run check-skills` fails on a description over 1,024 characters, the Agent Skills limit, and on a relative Markdown link that doesn't point at a file in the same skill. It only warns about a `SKILL.md` over 500 lines or a Markdown file over 40,000 characters.
 
 Every own skill's frontmatter needs `metadata.author`. A skill that adapts someone else's text also needs three things. `metadata.source` names the source as `Adapted from <url>`. `license` gives the source's SPDX license id. A `NOTICE.md` in the skill's folder gives the source, the creator or copyright line, the license with a link, and what changed; for an MIT source it also holds the full MIT notice. The notice lives in the skill's folder because `skills add` and `skills sync` copy only that folder. Check the source's license before you adapt it, and leave out text that has none.
 
@@ -55,7 +60,7 @@ Each third-party skill becomes its own plugin, named after the skill, that check
 
 A third-party plugin, listed in `upstream/marketplaces.json`, is a cross-marketplace dependency of the pack rather than a wrapper. It keeps its own id, such as `pstack@pstack-claude`, and its author's updates. Its own dependencies still resolve in its marketplace, and someone who already installed it from that marketplace doesn't get a second copy. Claude Code installs it only from a marketplace the user added, so the README adds each marketplace before the pack. gen refuses a third-party plugin named like any other plugin, because Claude Code prefixes each skill with its plugin name alone.
 
-`vp check` skips `upstream/` and `skills/` on purpose. Formatting them rewrites shipped content and breaks the upstream lock hashes. `vp test` skips them too, because skill folders can ship test files that belong to other projects. The formatter also skips `.claude-plugin/*.json`, because gen writes those manifests in `JSON.stringify` layout and `vp run gen --check` compares bytes.
+`vp check` skips `upstream/`, `skills/`, and `experimental/` on purpose. Formatting them rewrites shipped content and breaks the upstream lock hashes. `vp test` skips them too, because skill folders can ship test files that belong to other projects. The formatter also skips `.claude-plugin/*.json`, because gen writes those manifests in `JSON.stringify` layout and `vp run gen --check` compares bytes.
 
 Before you commit, run `vp check`, `vp test`, `vp run check-skills`, and `vp run gen --check`.
 

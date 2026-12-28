@@ -1,0 +1,5 @@
+schema_version: 1
+harbor:
+  agent_workdir: /workspace
+grading:
+  mode: default_plus_custom

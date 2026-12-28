@@ -31,7 +31,9 @@ const catalog = (overrides: Partial<Catalog> = {}) =>
   ({
     name: "estack",
     repo: { owner: "me", repo: "estack" },
+    license: "MIT",
     own: [{ name: "vet", description: "Audit a plan | a claim.\nMore detail." }],
+    experimental: [{ name: "trial", description: "Try a thing. More detail." }],
     upstream: [
       upstream("b-skill", "acme/tools", SHA_B),
       upstream("a-skill", "acme/tools"),
@@ -44,6 +46,7 @@ const catalog = (overrides: Partial<Catalog> = {}) =>
 const current = {
   packageJson: { name: "estack", version: "1.0.0", skills: ["stale"] },
   readme: README,
+  license: "MIT License\n",
 };
 
 const fileAt = (files: GeneratedFile[], path: string) => {
@@ -59,7 +62,7 @@ const fileAt = (files: GeneratedFile[], path: string) => {
 const jsonFile = (value: Json) => `${JSON.stringify(value, null, 2)}\n`;
 
 describe(render, () => {
-  it("lists the content and pack plugins, then one wrapper per upstream skill pinned to its locked commit", () => {
+  it("lists the content, experimental, and pack plugins, then one wrapper per upstream skill pinned to its locked commit", () => {
     expect(fileAt(render(catalog(), current), ".claude-plugin/marketplace.json")).toBe(
       jsonFile({
         name: "estack",
@@ -68,7 +71,18 @@ describe(render, () => {
           {
             name: "estack",
             description: "Skills authored in me/estack",
-            source: "./",
+            license: "MIT",
+            source: "./skills",
+            strict: false,
+            skills: ["./"],
+          },
+          {
+            name: "estack-experimental",
+            description: "Trial skills from me/estack that may change or go away",
+            license: "MIT",
+            source: "./experimental",
+            strict: false,
+            skills: ["./"],
           },
           {
             name: "estack-pack",
@@ -116,7 +130,7 @@ describe(render, () => {
     );
   });
 
-  it("makes the pack plugin depend on the content plugin and every wrapper", () => {
+  it("makes the pack plugin depend on the content plugin and every wrapper, and leaves out the experimental plugin", () => {
     expect(
       fileAt(render(catalog(), current), "plugins/estack-pack/.claude-plugin/plugin.json"),
     ).toBe(
@@ -167,7 +181,22 @@ describe(render, () => {
         owner: { name: "me" },
         allowCrossMarketplaceDependenciesOn: ["alpha-market", "zeta-market"],
         plugins: [
-          { name: "estack", description: "Skills authored in me/estack", source: "./" },
+          {
+            name: "estack",
+            description: "Skills authored in me/estack",
+            license: "MIT",
+            source: "./skills",
+            strict: false,
+            skills: ["./"],
+          },
+          {
+            name: "estack-experimental",
+            description: "Trial skills from me/estack that may change or go away",
+            license: "MIT",
+            source: "./experimental",
+            strict: false,
+            skills: ["./"],
+          },
           {
             name: "estack-pack",
             description: "estack plus every curated third-party skill and plugin",
@@ -261,9 +290,17 @@ describe(render, () => {
     const readme = fileAt(render(catalog(), current), "README.md");
 
     expect(readme).toContain(String.raw`| [vet](./skills/vet) | Audit a plan \| a claim. |`);
+    expect(readme).toContain("| [trial](./experimental/trial) | Try a thing. |");
     expect(readme).toContain(
       `| [solo](https://github.com/Org/Repo.js/tree/${SHA_B}/skills/solo) | solo upstream. | [Org/Repo.js](https://github.com/Org/Repo.js) |`,
     );
+  });
+
+  it("copies the license into each own skill folder, because a plugin ships only its folder", () => {
+    const files = render(catalog(), current);
+
+    expect(fileAt(files, "skills/LICENSE")).toBe("MIT License\n");
+    expect(fileAt(files, "experimental/LICENSE")).toBe("MIT License\n");
   });
 
   it("renders the same files when run on its own output", () => {
@@ -298,7 +335,19 @@ describe(render, () => {
       "an own skill named like an upstream pick",
       catalog({ own: [{ name: "solo", description: "Mine." }] }),
       README,
-      "skill solo is both an own skill and an upstream pick",
+      "skill name solo is used twice",
+    ],
+    [
+      "a skill that is both stable and experimental",
+      catalog({ experimental: [{ name: "vet", description: "Mine." }] }),
+      README,
+      "skill name vet is used twice",
+    ],
+    [
+      "an upstream skill named like the experimental plugin",
+      catalog({ upstream: [upstream("estack-experimental", "acme/tools")] }),
+      README,
+      "plugin name estack-experimental is used twice",
     ],
     [
       "a README without markers",

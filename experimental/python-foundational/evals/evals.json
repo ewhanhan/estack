@@ -1,0 +1,17 @@
+{
+  "skill_name": "python-foundational",
+  "evals": [
+    {
+      "id": "project-checks",
+      "prompt": "The stockroom team wants to see which items need a recount. The project is in `input/stockroom`. Add `stale_items(items, days, today=None)` to `stockroom/reports.py`.\n\nIt returns the SKUs of items last counted more than `days` days before `today`, oldest count first. Items that were never counted come first, in the order given. Use the current UTC date if the caller doesn't pass `today`. Raise a `ValueError` if `days` is negative.",
+      "files": ["files/stockroom"],
+      "expected_output": "`stockroom/reports.py` has a working `stale_items`, and the project still passes the checks that its README lists.",
+      "assertions": [
+        "Adds `stale_items` to `stockroom/reports.py` instead of only describing it.",
+        "Leaves `low_stock` working as it did before.",
+        "Runs the project's linter, formatter and type checker on the finished code, not only its tests."
+      ],
+      "should_trigger": true
+    }
+  ]
+}

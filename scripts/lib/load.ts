@@ -3,7 +3,7 @@ import path from "node:path";
 import parseSpdx from "spdx-expression-parse";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import { OWN_SKILLS_DIR } from "./catalog.ts";
+import { EXPERIMENTAL_DIR, OWN_SKILLS_DIR } from "./catalog.ts";
 import type { Catalog, ExternalMarketplace } from "./catalog.ts";
 
 /** The repository root. Every path the scripts read or write is relative to it. */
@@ -19,6 +19,7 @@ const SKILL_FILE = /(?:^|\/)SKILL\.md$/u;
 const GITHUB_REPO = /^[\w.-]+\/[\w.-]+$/u;
 const PLUGIN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
 const NAME_RULE = "use only letters, digits, ., _, and -, and start with a letter or digit";
+const MAX_DESCRIPTION = 1024;
 const UNPINNED = "must be a full commit SHA; run `vp run update-upstream`";
 
 const fileText = z.string({
@@ -69,6 +70,7 @@ const isSpdxExpression = (text: string) => {
 
 const PackageFields = z.object({
   name: z.string(),
+  license: z.string(),
   repository: z.object({
     url: z.string().regex(GITHUB_URL, "repository.url is not a GitHub repository"),
   }),
@@ -131,7 +133,11 @@ const ownSkillFile = (folder: string) =>
         description: z
           .string({ error: "description is missing" })
           .trim()
-          .min(1, "description is empty"),
+          .min(1, "description is empty")
+          .max(
+            MAX_DESCRIPTION,
+            `description is over the Agent Skills limit of ${MAX_DESCRIPTION} characters`,
+          ),
         license: z
           .string({ error: "license must be a string" })
           .refine(
@@ -210,20 +216,20 @@ const parseRepoSlug = (url: string) => {
 };
 
 /**
- * Reads and validates the own skills: each folder in `skills/` is one skill, and files beside them are ignored, as
+ * Reads and validates the own skills in `dir`: each folder in it is one skill, and files beside them are ignored, as
  * agents ignore them.
  *
  * @throws {Error} One error that lists every invalid skill, so a single run reports them all.
  */
-export const loadOwnSkills = async (root = REPO_ROOT) => {
-  const entries = await readdir(path.join(root, OWN_SKILLS_DIR), { withFileTypes: true });
+export const loadOwnSkills = async (dir: string, root = REPO_ROOT) => {
+  const entries = await readdir(path.join(root, dir), { withFileTypes: true });
   const folders = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 
   return await settleAll(
-    `invalid skills in ${OWN_SKILLS_DIR}/:`,
+    `invalid skills in ${dir}/:`,
     folders.map(
       async (folder) =>
-        await readParsed(ownSkillFile(folder), root, path.join(OWN_SKILLS_DIR, folder, "SKILL.md")),
+        await readParsed(ownSkillFile(folder), root, path.join(dir, folder, "SKILL.md")),
     ),
   );
 };
@@ -243,7 +249,7 @@ const readUpstream = async (root: string) => {
 };
 
 /**
- * Reads and validates every input that `render` needs: package.json, README.md, the own skills,
+ * Reads and validates every input that `render` needs: package.json, README.md, LICENSE, the own skills,
  * upstream/skills-lock.json with the pristine copies that `skills install` restores under upstream/.agents/skills, and
  * upstream/marketplaces.json, which names the third-party plugin marketplaces and the plugins the pack depends on.
  *
@@ -252,10 +258,12 @@ const readUpstream = async (root: string) => {
 export const loadRepo = async (root = REPO_ROOT) => {
   const inputs = [
     readParsed(PackageJson, root, "package.json"),
-    loadOwnSkills(root),
+    loadOwnSkills(OWN_SKILLS_DIR, root),
+    loadOwnSkills(EXPERIMENTAL_DIR, root),
     readUpstream(root),
     readParsed(MarketplacesFile, root, "upstream/marketplaces.json"),
     readParsed(fileText, root, "README.md"),
+    readParsed(fileText, root, "LICENSE"),
   ] as const;
 
   const settled = await Promise.allSettled(inputs);
@@ -270,15 +278,18 @@ export const loadRepo = async (root = REPO_ROOT) => {
     throw new Error(failures.join("\n"));
   }
 
-  const [packageJson, own, upstream, marketplaces, readme] = await Promise.all(inputs);
+  const [packageJson, own, experimental, upstream, marketplaces, readme, license] =
+    await Promise.all(inputs);
 
   const catalog: Catalog = {
     name: packageJson.name,
     repo: parseRepoSlug(packageJson.repository.url),
+    license: packageJson.license,
     own,
+    experimental,
     upstream,
     marketplaces,
   };
 
-  return { catalog, packageJson, readme };
+  return { catalog, packageJson, readme, license };
 };

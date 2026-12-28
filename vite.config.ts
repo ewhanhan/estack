@@ -8,7 +8,7 @@ import type { ViteUserConfig } from "vite-plus";
 import { configDefaults } from "vite-plus/test/config";
 
 // WARNING: formatting skill folders rewrites shipped content and breaks the upstream lock hashes.
-const skillContent = ["upstream/**", "skills/**"];
+const skillContent = ["upstream/**", "skills/**", "experimental/**"];
 
 // WARNING: gen writes plugin manifests in JSON.stringify layout and compares bytes, so oxfmt must not collapse their arrays.
 const pluginManifests = ["**/.claude-plugin/*.json"];

@@ -11,7 +11,12 @@ const skill = (name: string, description = `${name} does a thing.`) =>
   `---\nname: ${name}\ndescription: ${description}\nmetadata:\n  author: me\n---\n\n# ${name}\n`;
 
 const packageJson = (url: string) =>
-  JSON.stringify({ name: "estack", version: "1.0.0", repository: { type: "git", url } });
+  JSON.stringify({
+    name: "estack",
+    version: "1.0.0",
+    license: "MIT",
+    repository: { type: "git", url },
+  });
 
 const lock = (entry: Record<string, string | null> = {}) =>
   JSON.stringify({
@@ -34,7 +39,9 @@ const marketplaces = (entry: Record<string, string | string[]> = {}, name = "too
 const validRepo = {
   "package.json": packageJson("git+https://github.com/me/estack.git"),
   "README.md": "# estack\n",
+  LICENSE: "MIT License\n",
   [VET]: skill("vet"),
+  "experimental/trial/SKILL.md": skill("trial"),
   "upstream/skills-lock.json": lock(),
   "upstream/marketplaces.json": marketplaces(),
   "upstream/.agents/skills/find-skills/SKILL.md": skill(
@@ -64,12 +71,14 @@ const repoWith = async (overrides: Record<string, string | null> = {}) => {
 };
 
 describe(loadRepo, () => {
-  it("reads package.json, README.md, the own skills, the locked upstream skills, and the external marketplaces", async () => {
-    const { catalog, packageJson: pkg, readme } = await loadRepo(await repoWith());
+  it("reads package.json, README.md, LICENSE, the own skills in both folders, the locked upstream skills, and the external marketplaces", async () => {
+    const { catalog, packageJson: pkg, readme, license } = await loadRepo(await repoWith());
     expect(catalog).toStrictEqual({
       name: "estack",
       repo: { owner: "me", repo: "estack" },
+      license: "MIT",
       own: [{ name: "vet", description: "vet does a thing." }],
+      experimental: [{ name: "trial", description: "trial does a thing." }],
       upstream: [
         {
           name: "find-skills",
@@ -83,6 +92,7 @@ describe(loadRepo, () => {
     });
     expect(pkg).toMatchObject({ version: "1.0.0", repository: { type: "git" } });
     expect(readme).toBe("# estack\n");
+    expect(license).toBe("MIT License\n");
   });
 
   it("keeps package.json fields in their written order, because gen writes the file back", async () => {
@@ -120,6 +130,11 @@ describe(loadRepo, () => {
   ])("refuses a lock entry with %s", async (_case, entry, message) => {
     const root = await repoWith({ "upstream/skills-lock.json": lock(entry) });
     await expect(loadRepo(root)).rejects.toThrow(`upstream/skills-lock.json: ✖ ${message}`);
+  });
+
+  it("refuses an invalid experimental skill", async () => {
+    const root = await repoWith({ "experimental/trial/SKILL.md": skill("other") });
+    await expect(loadRepo(root)).rejects.toThrow("experimental/trial/SKILL.md: ✖ name must match");
   });
 
   it("reads a skill at its repo root as the folder .", async () => {
@@ -195,7 +210,7 @@ describe(loadOwnSkills, () => {
       "skills/notes.md": "x",
     });
 
-    await expect(loadOwnSkills(root)).resolves.toStrictEqual([
+    await expect(loadOwnSkills("skills", root)).resolves.toStrictEqual([
       { name: "vet", description: "vet does a thing." },
     ]);
   });
@@ -216,6 +231,11 @@ describe(loadOwnSkills, () => {
     ],
     ["no description", { [VET]: "---\nname: vet\n---\n" }, "description is missing"],
     ["a blank description", { [VET]: skill("vet", '"  "') }, "description is empty"],
+    [
+      "a description over the Agent Skills limit",
+      { [VET]: skill("vet", "d".repeat(1025)) },
+      "description is over the Agent Skills limit of 1024 characters",
+    ],
     [
       "no metadata",
       { [VET]: "---\nname: vet\ndescription: d\n---\n" },
@@ -269,7 +289,9 @@ describe(loadOwnSkills, () => {
       "license must be an SPDX license expression",
     ],
   ])("reports a skill with %s", async (_case, overrides, message) => {
-    await expect(loadOwnSkills(await repoWith(overrides))).rejects.toThrow(`${VET}: ✖ ${message}`);
+    await expect(loadOwnSkills("skills", await repoWith(overrides))).rejects.toThrow(
+      `${VET}: ✖ ${message}`,
+    );
   });
 
   it("accepts an adapted skill with a license, and a skill based on a source without one", async () => {
@@ -280,7 +302,12 @@ describe(loadOwnSkills, () => {
         "---\nname: lint\ndescription: d\nmetadata:\n  author: me\n  source: Based on a book\n---\n",
     });
 
-    await expect(loadOwnSkills(root)).resolves.toHaveLength(2);
+    await expect(loadOwnSkills("skills", root)).resolves.toHaveLength(2);
+  });
+
+  it("accepts a description of exactly 1024 characters", async () => {
+    const root = await repoWith({ [VET]: skill("vet", "d".repeat(1024)) });
+    await expect(loadOwnSkills("skills", root)).resolves.toHaveLength(1);
   });
 
   it("reports every invalid skill in one error", async () => {
@@ -289,7 +316,7 @@ describe(loadOwnSkills, () => {
       "skills/lint/SKILL.md": skill("other"),
     });
 
-    await expect(loadOwnSkills(root)).rejects.toThrow(
+    await expect(loadOwnSkills("skills", root)).rejects.toThrow(
       /^invalid skills in skills\/:\n(?=[\s\S]*vet\/SKILL\.md)(?=[\s\S]*lint\/SKILL\.md)/u,
     );
   });
