@@ -1,6 +1,6 @@
 # Notice
 
-This skill adapts the `react-best-practices` skill by Vercel Engineering. Of the 74 files in `rules/`, 41 are the source's rule files unchanged, 30 are the source's files edited, and 3 are added. `SKILL.md` is edited for this skill. The source's `server-after-nonblocking` rule is left out because it applies only to Next.js.
+This skill adapts the `react-best-practices` skill by Vercel Engineering. Of the 72 files in `rules/`, 40 are the source's rule files unchanged, 29 are the source's files edited, and 3 are added. `SKILL.md` is edited for this skill. The source's `server-after-nonblocking` rule is left out because it applies only to Next.js.
 
 The edits remove Next.js and Vercel specifics, correct examples and claims that were wrong or out of date, and add newer React APIs. Some corrections follow proposals in the source repository's pull requests 70, 138, 141, 180, 345, 378, and 380.
 
