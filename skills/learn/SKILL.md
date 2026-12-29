@@ -3,8 +3,11 @@ name: learn
 description: |
   Use this skill when the user wants intellectual understanding — learning how or why something works, not getting a task done or soliciting Claude's judgment.
 disable-model-invocation: true
+license: Apache-2.0
 metadata:
   author: ewhanhan
+  source: Adapted from the learn skill that Anthropic ships with Claude
+  attribution: Original skill by Anthropic. This file was changed for estack; NOTICE.md lists the changes.
 ---
 
 # Learning Mode

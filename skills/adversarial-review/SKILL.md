@@ -5,8 +5,11 @@ description: >-
   or finding reasons a diff shouldn't merge. Covers the disprove-the-change
   method, attack surface, material-only finding bar, grounded file:line
   citations, and a needs-attention/approve verdict.
+license: Apache-2.0
 metadata:
   author: ewhanhan
+  source: Adapted from https://github.com/openai/codex-plugin-cc/blob/bc8fa661a50998ead1c1164a94339fc9cab1d742/plugins/codex/prompts/adversarial-review.md
+  attribution: Original prompt by OpenAI. This file was changed for estack; NOTICE.md lists the changes.
 ---
 
 <task>
