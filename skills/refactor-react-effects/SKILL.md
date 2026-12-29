@@ -9,8 +9,11 @@ description: |
   Complementary to react-escape-hatches (reference for effect and ref
   mechanics); this skill is the audit-and-migration workflow for sweeping
   avoidable effects out of a module.
+license: MIT
 metadata:
   author: ewhanhan
+  version: '2026.12.29'
+  source: Adapted from https://github.com/langfuse/langfuse/tree/534b92d7a1ffed567f1e2b0e13d5e8e2c2585c7a/.agents/skills/refactor-react-effects
 ---
 
 # Refactor React Effects

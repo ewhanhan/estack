@@ -9,8 +9,11 @@ description: |
   or adding useCallback/useMemo. This skill is the architecture and
   state-ownership layer; refactor-react-effects is the companion
   audit-and-migration workflow for existing effects.
+license: MIT
 metadata:
   author: ewhanhan
+  version: '2026.12.29'
+  source: Adapted from https://github.com/langfuse/langfuse/tree/534b92d7a1ffed567f1e2b0e13d5e8e2c2585c7a/.agents/skills/frontend-large-feature-architecture
 ---
 
 # Frontend Large Feature Architecture
