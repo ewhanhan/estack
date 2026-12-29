@@ -3,6 +3,7 @@ name: atomic-commits
 description: >
   INVOKE THIS SKILL when splitting changes into atomic commits, decomposing a
   mixed working tree, or restaging staged files that mix concerns.
+license: MIT
 metadata:
   author: ewhanhan
 ---

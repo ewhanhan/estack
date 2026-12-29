@@ -9,6 +9,7 @@ description: >-
   evidence tags ([verified], [not-found], [inferred], [unverified]), and
   a structured report (proceed/revise verdict, Blocking findings, Notes,
   Considered-and-dropped, Scope, Suggested revision).
+license: MIT
 metadata:
   author: ewhanhan
 ---

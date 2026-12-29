@@ -1,3 +1,5 @@
+import parseSpdx from "spdx-expression-parse";
+
 /** A GitHub repository. */
 export interface RepoSlug {
   owner: string;
@@ -8,6 +10,8 @@ export interface RepoSlug {
 export interface OwnSkill {
   name: string;
   description: string;
+  /** The SPDX expression for the skill's text. */
+  license: string;
 }
 
 /** A third-party skill that upstream/skills-lock.json pins; the marketplace points at its source and never copies it. */
@@ -39,8 +43,6 @@ export type Json = string | number | boolean | null | Json[] | { [key: string]: 
 export interface Catalog {
   name: string;
   repo: RepoSlug;
-  /** The SPDX expression from package.json. */
-  license: string;
   /** The stable skills, in {@link OWN_SKILLS_DIR}. */
   own: OwnSkill[];
   /** The trial skills, in {@link EXPERIMENTAL_DIR}. */
@@ -73,6 +75,9 @@ export const OWN_SKILLS_DIR = "skills";
  */
 export const EXPERIMENTAL_DIR = "experimental";
 
+/** The license in the repo's LICENSE file, which covers every own skill that states no other. */
+export const REPO_LICENSE = "MIT";
+
 const json = (value: Json) => `${JSON.stringify(value, null, 2)}\n`;
 
 const byName = (a: { name: string }, b: { name: string }) => collator.compare(a.name, b.name);
@@ -84,6 +89,26 @@ const firstSentence = (description: string) => {
   const flat = description.replaceAll(/\s+/gu, " ").trim();
 
   return FIRST_SENTENCE.exec(flat)?.[0] ?? flat;
+};
+
+const spdxText = (node: parseSpdx.Info): string =>
+  "conjunction" in node
+    ? `(${spdxText(node.left)} ${node.conjunction.toUpperCase()} ${spdxText(node.right)})`
+    : [
+        `${node.license}${node.plus === true ? "+" : ""}`,
+        ...(node.exception === undefined ? [] : [node.exception]),
+      ].join(" WITH ");
+
+const andTerms = (node: parseSpdx.Info): string[] =>
+  "conjunction" in node && node.conjunction === "and"
+    ? [...andTerms(node.left), ...andTerms(node.right)]
+    : [spdxText(node)];
+
+const folderLicense = (skills: OwnSkill[]) => {
+  const terms = new Set(skills.flatMap((s) => andTerms(parseSpdx(s.license))));
+  terms.delete(REPO_LICENSE);
+
+  return [REPO_LICENSE, ...[...terms].toSorted((a, b) => collator.compare(a, b))].join(" AND ");
 };
 
 const tableCell = (text: string) => text.replaceAll("|", String.raw`\|`);
@@ -168,7 +193,8 @@ const replaceBlock = (readme: string, block: string) => {
  *   wrapper plugin per upstream skill, named after the skill. The content and experimental plugins are rooted at their
  *   skill folders, so an install copies those skills and not the rest of this repo. The experimental plugin stays
  *   listed when it has no skills, because Claude Code stops loading an installed plugin that its marketplace no longer
- *   lists. A wrapper checks out only the skill's folder at the locked commit, so it cannot pick
+ *   lists. The `license` of each of these two combines {@link REPO_LICENSE}, because the folder ships LICENSE, with the
+ *   licenses of the skills in it. A wrapper checks out only the skill's folder at the locked commit, so it cannot pick
  *   up sibling skills or clash with a plugin manifest the source repo ships. When the catalog names external
  *   marketplaces, `allowCrossMarketplaceDependenciesOn` lists them; Claude Code installs a dependency from another
  *   marketplace only when the root marketplace allows it.
@@ -177,7 +203,8 @@ const replaceBlock = (readme: string, block: string) => {
  *   own id and comes from its own marketplace. The pack leaves the experimental plugin out, so trial skills are opt-in.
  * - `package.json` gets a `skills` field that pins each upstream skill to its locked commit. `skills sync` reads it in
  *   a project that depends on this package, and links the own skills from the package itself. External plugins stay
- *   out of it, and out of the README table, because those list skills only.
+ *   out of it, and out of the README table, because those list skills only. Its `license` is the content plugin's,
+ *   because the package ships only those skills.
  * - `README.md` gets the skill table between its `<!-- skills:start -->` and `<!-- skills:end -->` markers.
  * - Each own skill folder gets a copy of `LICENSE`, because its plugin ships nothing from outside the folder.
  *
@@ -189,7 +216,8 @@ export const render = (
   catalog: Catalog,
   current: { packageJson: { [field: string]: Json }; readme: string; license: string },
 ) => {
-  const { name, repo, license } = catalog;
+  const { name, repo } = catalog;
+  const license = folderLicense(catalog.own);
   const experimental = `${name}-experimental`;
   const pack = `${name}-pack`;
   const upstream = catalog.upstream.toSorted(byName);
@@ -246,7 +274,7 @@ export const render = (
       dir: OWN_SKILLS_DIR,
     }),
     folderPlugin({
-      license,
+      license: folderLicense(catalog.experimental),
       name: experimental,
       description: `Trial skills from ${slug} that may change or go away`,
       dir: EXPERIMENTAL_DIR,
@@ -283,7 +311,10 @@ export const render = (
   return [
     { path: ".claude-plugin/marketplace.json", content: json(marketplace) },
     { path: `${packDir}/.claude-plugin/plugin.json`, content: json(packPlugin) },
-    { path: "package.json", content: json({ ...current.packageJson, skills: skillsField }) },
+    {
+      path: "package.json",
+      content: json({ ...current.packageJson, license, skills: skillsField }),
+    },
     { path: "README.md", content: replaceBlock(current.readme, readmeTable(catalog)) },
     { path: `${OWN_SKILLS_DIR}/LICENSE`, content: current.license },
     { path: `${EXPERIMENTAL_DIR}/LICENSE`, content: current.license },

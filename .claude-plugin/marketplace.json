@@ -20,7 +20,7 @@
     {
       "name": "estack-experimental",
       "description": "Trial skills from ewhanhan/estack that may change or go away",
-      "license": "MIT AND Apache-2.0 AND CC-BY-3.0 AND CC-BY-4.0",
+      "license": "MIT",
       "source": "./experimental",
       "strict": false,
       "skills": [

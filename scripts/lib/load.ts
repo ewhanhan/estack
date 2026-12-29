@@ -3,7 +3,7 @@ import path from "node:path";
 import parseSpdx from "spdx-expression-parse";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import { EXPERIMENTAL_DIR, OWN_SKILLS_DIR } from "./catalog.ts";
+import { EXPERIMENTAL_DIR, OWN_SKILLS_DIR, REPO_LICENSE } from "./catalog.ts";
 import type { Catalog, ExternalMarketplace } from "./catalog.ts";
 
 /** The repository root. Every path the scripts read or write is relative to it. */
@@ -70,7 +70,6 @@ const isSpdxExpression = (text: string) => {
 
 const PackageFields = z.object({
   name: z.string(),
-  license: z.string(),
   repository: z.object({
     url: z.string().regex(GITHUB_URL, "repository.url is not a GitHub repository"),
   }),
@@ -171,7 +170,7 @@ const ownSkillFile = (dir: string, folder: string) =>
           ? `an experimental skill needs metadata.internal: "true", so that \`skills add --skill '*'\` skips it`
           : "only an experimental skill can set metadata.internal, because `skills add --skill '*'` skips it",
     })
-    .transform(({ name, description }) => ({ name, description }));
+    .transform(({ name, description, license = REPO_LICENSE }) => ({ name, description, license }));
 
 /** Reads a UTF-8 file, or returns null when nothing exists at `file`. */
 export const readIfExists = async (file: string) => {
@@ -291,7 +290,6 @@ export const loadRepo = async (root = REPO_ROOT) => {
   const catalog: Catalog = {
     name: packageJson.name,
     repo: parseRepoSlug(packageJson.repository.url),
-    license: packageJson.license,
     own,
     experimental,
     upstream,

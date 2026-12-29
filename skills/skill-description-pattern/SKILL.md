@@ -6,6 +6,7 @@ description: >-
   Covers the TRIGGER + SCOPE sentence structure, "when <condition>"
   subject framing, or-enumerated triggers, and concrete API/class scope
   lists.
+license: MIT
 metadata:
   author: ewhanhan
 ---

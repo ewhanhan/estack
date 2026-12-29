@@ -5,6 +5,7 @@ description: >-
   review for shallow modules, information leakage, or special cases. Covers
   Ousterhout's principles: deep modules, eliminating special cases, splitting
   by complexity, intent comments, what matters.
+license: MIT
 metadata:
   author: ewhanhan
   source: Based on A Philosophy of Software Design by John Ousterhout

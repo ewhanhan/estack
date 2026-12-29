@@ -5,6 +5,7 @@ description: >
   exploration — e.g., unknowns, ambiguities, hidden assumptions, or unexamined
   tradeoffs. Covers depth-first AskUserQuestion interviewing (adaptive
   follow-ups, revisits contradictions, runs until thoroughly covered).
+license: MIT
 metadata:
   author: ewhanhan
 ---

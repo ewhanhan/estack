@@ -6,6 +6,7 @@ description: >
   md-to-teams (Markdown to a rich-text clipboard, with checks for what Teams
   breaks) and copy-for-teams (the clipboard write it runs).
 compatibility: Requires macOS, Python 3 and pandoc 3.8+
+license: MIT
 metadata:
   author: ewhanhan
   version: '2026.12.22'

@@ -6,6 +6,7 @@ description: >-
   parser results, or assess change impact. Useful for questions like
   "How does this work?", "Where is this used?" and "What breaks if
   I change this?"
+license: MIT
 metadata:
   author: ewhanhan
 ---

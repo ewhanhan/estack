@@ -1,6 +1,7 @@
 ---
 name: writing-jsdocs
 description: INVOKE THIS SKILL when documenting ANY TypeScript or JavaScript code with JSDoc comments.
+license: MIT
 metadata:
   author: ewhanhan
 ---

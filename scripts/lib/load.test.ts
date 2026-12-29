@@ -80,9 +80,8 @@ describe(loadRepo, () => {
     expect(catalog).toStrictEqual({
       name: "estack",
       repo: { owner: "me", repo: "estack" },
-      license: "MIT",
-      own: [{ name: "vet", description: "vet does a thing." }],
-      experimental: [{ name: "trial", description: "trial does a thing." }],
+      own: [{ name: "vet", description: "vet does a thing.", license: "MIT" }],
+      experimental: [{ name: "trial", description: "trial does a thing.", license: "MIT" }],
       upstream: [
         {
           name: "find-skills",
@@ -232,7 +231,7 @@ describe(loadOwnSkills, () => {
     });
 
     await expect(loadOwnSkills("skills", root)).resolves.toStrictEqual([
-      { name: "vet", description: "vet does a thing." },
+      { name: "vet", description: "vet does a thing.", license: "MIT" },
     ]);
   });
 
@@ -320,7 +319,7 @@ describe(loadOwnSkills, () => {
     );
   });
 
-  it("accepts an adapted skill with a license, and a skill based on a source without one", async () => {
+  it("reads an adapted skill's license, and gives a skill that states none the repo's MIT", async () => {
     const root = await repoWith({
       [VET]:
         "---\nname: vet\ndescription: d\nlicense: CC-BY-3.0 AND MIT\nmetadata:\n  author: me\n  source: Adapted from https://example.com\n---\n",
@@ -328,7 +327,12 @@ describe(loadOwnSkills, () => {
         "---\nname: lint\ndescription: d\nmetadata:\n  author: me\n  source: Based on a book\n---\n",
     });
 
-    await expect(loadOwnSkills("skills", root)).resolves.toHaveLength(2);
+    const skills = await loadOwnSkills("skills", root);
+
+    expect(Object.fromEntries(skills.map((s) => [s.name, s.license]))).toStrictEqual({
+      vet: "CC-BY-3.0 AND MIT",
+      lint: "MIT",
+    });
   });
 
   it("accepts a description of exactly 1024 characters", async () => {

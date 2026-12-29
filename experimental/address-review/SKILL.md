@@ -2,6 +2,7 @@
 name: address-review
 description: Assesses review feedback on your own pull request, verifies each claim, and drafts fixes and replies. Use when a reviewer requests changes or comments on a PR you wrote.
 disable-model-invocation: true
+license: MIT
 metadata:
   author: ewhanhan
   internal: "true"

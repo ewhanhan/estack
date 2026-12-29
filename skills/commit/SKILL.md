@@ -17,6 +17,7 @@ allowed-tools:
   - Bash(git reset *)
   - Skill(writing-conventional-commits)
   - Skill(atomic-commits)
+license: MIT
 metadata:
   author: ewhanhan
 ---

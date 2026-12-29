@@ -31,9 +31,8 @@ const catalog = (overrides: Partial<Catalog> = {}) =>
   ({
     name: "estack",
     repo: { owner: "me", repo: "estack" },
-    license: "MIT",
-    own: [{ name: "vet", description: "Audit a plan | a claim.\nMore detail." }],
-    experimental: [{ name: "trial", description: "Try a thing. More detail." }],
+    own: [{ name: "vet", description: "Audit a plan | a claim.\nMore detail.", license: "MIT" }],
+    experimental: [{ name: "trial", description: "Try a thing. More detail.", license: "MIT" }],
     upstream: [
       upstream("b-skill", "acme/tools", SHA_B),
       upstream("a-skill", "acme/tools"),
@@ -44,7 +43,7 @@ const catalog = (overrides: Partial<Catalog> = {}) =>
   }) satisfies Catalog;
 
 const current = {
-  packageJson: { name: "estack", version: "1.0.0", skills: ["stale"] },
+  packageJson: { name: "estack", version: "1.0.0", license: "MIT", skills: ["stale"] },
   readme: README,
   license: "MIT License\n",
 };
@@ -58,6 +57,18 @@ const fileAt = (files: GeneratedFile[], path: string) => {
 
   return file.content;
 };
+
+const LicensedPlugins = z.object({
+  plugins: z.array(z.object({ name: z.string(), license: z.string().optional() })),
+});
+
+const pluginLicense = (files: GeneratedFile[], plugin: string) =>
+  LicensedPlugins.parse(JSON.parse(fileAt(files, ".claude-plugin/marketplace.json"))).plugins.find(
+    (p) => p.name === plugin,
+  )?.license;
+
+const licensed = (...licenses: string[]) =>
+  licenses.map((license, index) => ({ name: `skill-${index}`, description: "A skill.", license }));
 
 const jsonFile = (value: Json) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -232,6 +243,7 @@ describe(render, () => {
       jsonFile({
         name: "estack",
         version: "1.0.0",
+        license: "MIT",
         skills: [
           { source: `acme/tools#${SHA_A}`, skills: ["a-skill"] },
           { source: `acme/tools#${SHA_B}`, skills: ["b-skill"] },
@@ -273,6 +285,7 @@ describe(render, () => {
       jsonFile({
         name: "estack",
         version: "1.0.0",
+        license: "MIT",
         skills: [{ source: `acme/tools#${SHA_A}`, skills: ["a-skill", "c-skill"] }],
       }),
     );
@@ -294,6 +307,58 @@ describe(render, () => {
     expect(readme).toContain(
       `| [solo](https://github.com/Org/Repo.js/tree/${SHA_B}/skills/solo) | solo upstream. | [Org/Repo.js](https://github.com/Org/Repo.js) |`,
     );
+  });
+
+  it("gives each folder plugin the licenses of its own skills only", () => {
+    const files = render(
+      catalog({
+        own: licensed("MIT", "Apache-2.0"),
+        experimental: [{ name: "trial", description: "Try a thing.", license: "CC-BY-4.0" }],
+      }),
+      current,
+    );
+
+    expect(pluginLicense(files, "estack")).toBe("MIT AND Apache-2.0");
+    expect(pluginLicense(files, "estack-experimental")).toBe("MIT AND CC-BY-4.0");
+  });
+
+  it("gives package.json the content plugin's license, because the package ships only those skills", () => {
+    const files = render(
+      catalog({
+        own: licensed("Apache-2.0"),
+        experimental: [{ name: "trial", description: "Try a thing.", license: "CC-BY-4.0" }],
+      }),
+      { ...current, packageJson: { name: "estack", license: "stale", version: "1.0.0" } },
+    );
+
+    expect(fileAt(files, "package.json")).toMatch(
+      /^\{\n {2}"name": "estack",\n {2}"license": "MIT AND Apache-2\.0",\n {2}"version": "1\.0\.0",/u,
+    );
+  });
+
+  it.each([
+    ["no skills", [], "MIT"],
+    ["a repeated license", ["MIT", "MIT"], "MIT"],
+    [
+      "licenses that share a term",
+      ["CC-BY-4.0", "CC-BY-3.0 AND CC-BY-4.0"],
+      "MIT AND CC-BY-3.0 AND CC-BY-4.0",
+    ],
+    ["a choice of licenses", ["MIT OR Apache-2.0"], "MIT AND (MIT OR Apache-2.0)"],
+    [
+      "a choice inside a combination",
+      ["(MIT OR Apache-2.0) AND CC-BY-4.0"],
+      "MIT AND (MIT OR Apache-2.0) AND CC-BY-4.0",
+    ],
+    [
+      "a later version and an exception",
+      ["GPL-2.0+ WITH Classpath-exception-2.0"],
+      "MIT AND GPL-2.0+ WITH Classpath-exception-2.0",
+    ],
+  ])("combines %s into one SPDX expression", (_case, licenses, expected) => {
+    const files = render(catalog({ own: licensed(...licenses) }), current);
+
+    expect(pluginLicense(files, "estack")).toBe(expected);
   });
 
   it("copies the license into each own skill folder, because a plugin ships only its folder", () => {
@@ -333,13 +398,13 @@ describe(render, () => {
     ],
     [
       "an own skill named like an upstream pick",
-      catalog({ own: [{ name: "solo", description: "Mine." }] }),
+      catalog({ own: [{ name: "solo", description: "Mine.", license: "MIT" }] }),
       README,
       "skill name solo is used twice",
     ],
     [
       "a skill that is both stable and experimental",
-      catalog({ experimental: [{ name: "vet", description: "Mine." }] }),
+      catalog({ experimental: [{ name: "vet", description: "Mine.", license: "MIT" }] }),
       README,
       "skill name vet is used twice",
     ],

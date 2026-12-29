@@ -9,6 +9,7 @@ description: >
   to re-renders. Also triggers when reviewing React components for correctness
   issues beyond performance. Does NOT trigger for general React performance
   optimization (use react-performance-best-practices for that).
+license: MIT
 metadata:
   author: ewhanhan
   source: Based on https://overreacted.io/writing-resilient-components/
