@@ -137,7 +137,7 @@
         "source": "git-subdir",
         "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp.git",
         "path": "skills/chrome-devtools-cli",
-        "sha": "82a3d7e4468ecdb07bdbb6e53fcf49a0188776f8"
+        "sha": "c8b74b6ef217e6471ead2cb8eeb490b365ad89ae"
       },
       "strict": false,
       "skills": [
@@ -235,7 +235,7 @@
         "source": "git-subdir",
         "url": "https://github.com/vercel-labs/skills.git",
         "path": "skills/find-skills",
-        "sha": "248fea646fa7fdc2ebee05b7c083550047bc884b"
+        "sha": "d39719a60cc463f507bec94c362b15b2bdd08a4e"
       },
       "strict": false,
       "skills": [
