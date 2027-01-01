@@ -141,8 +141,8 @@
       "sourceType": "github"
     },
     "node": {
-      "commit": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
-      "computedHash": "00efdd7392ec937a8db0a33f5562a74af20e67504002ad18c83996b1726596e6",
+      "commit": "70f7c23fc4d1084c2ec43cd8dbcbcc625e698bae",
+      "computedHash": "8425db89fef1b6918d749bbf0d0e6454fe7ece416f32c16d6c4e1dd08d560547",
       "skillPath": "skills/node/SKILL.md",
       "source": "mcollina/skills",
       "sourceType": "github"
@@ -176,8 +176,8 @@
       "sourceType": "github"
     },
     "refactoring-ui": {
-      "commit": "5702729f134fbaeb290d59ef438f561826affcb1",
-      "computedHash": "19dc69d87a9f1db3533254557ce97d8fd543dfa0688e2eb2214b8017e12419bc",
+      "commit": "b42b7c3fe20682c33d7153d81cfb7eb880394479",
+      "computedHash": "aab9525f94a04fd772561a3a60433cfac9b7b46d3c2c2d88eaa9c7a0200ba95f",
       "skillPath": "refactoring-ui/SKILL.md",
       "source": "wondelai/skills",
       "sourceType": "github"
@@ -260,8 +260,8 @@
       "sourceType": "github"
     },
     "ux-heuristics": {
-      "commit": "5702729f134fbaeb290d59ef438f561826affcb1",
-      "computedHash": "f70740fbe695f711633cca7cf4d2a7aa39c5e6258e52ae27a940aba289b2f719",
+      "commit": "b42b7c3fe20682c33d7153d81cfb7eb880394479",
+      "computedHash": "b03592a080d70c0a21daa64fb71eae0fbe2b1f3faf71fff43d3966b23b864a93",
       "skillPath": "ux-heuristics/SKILL.md",
       "source": "wondelai/skills",
       "sourceType": "github"
